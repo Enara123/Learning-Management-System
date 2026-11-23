@@ -1,34 +1,50 @@
 const express = require("express");
-
 const mongoose = require("mongoose");
+const cors = require("cors");
 require("dotenv").config();
 
-const userroutes = require("./routes/UserRoute");
-const moduleroutes = require("./routes/ModuleRoute");
-const lecturerroutes = require("./routes/LecturerRoute");
-const studentroutes = require("./routes/StudentRoute");
-const quizroutes = require("./routes/QuizRoute");
-
-const cors = require("cors");
+const userRoutes = require("./routes/UserRoute");
+const moduleRoutes = require("./routes/ModuleRoute");
+const lecturerRoutes = require("./routes/LecturerRoute");
+const studentRoutes = require("./routes/StudentRoute");
+const quizRoutes = require("./routes/QuizRoute");
 
 const app = express();
-const PORT = process.env.PORT | 5000;
+const PORT = process.env.PORT || 5000;
 
 app.use(express.json());
 app.use(cors());
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB Connected..."))
-  .catch((err) => console.log(err));
+app.get("/api/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    dbState: mongoose.connection.readyState,
+  });
+});
 
 app.use(
   "/api",
-  userroutes,
-  moduleroutes,
-  lecturerroutes,
-  studentroutes,
-  quizroutes
+  userRoutes,
+  moduleRoutes,
+  lecturerRoutes,
+  studentRoutes,
+  quizRoutes
 );
 
-app.listen(PORT, () => console.log(`Listening at ${PORT}`));
+if (!process.env.MONGO_URI) {
+  console.error(
+    "Missing MONGO_URI environment variable. Copy backend/.env.example to backend/.env and set your MongoDB URI."
+  );
+  process.exit(1);
+}
+
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("MongoDB Connected...");
+    app.listen(PORT, () => console.log(`Listening at ${PORT}`));
+  })
+  .catch((err) => {
+    console.error("MongoDB connection error:", err);
+    process.exit(1);
+  });

@@ -23,7 +23,7 @@ import StuDashboard from "./scenes/student/StuDashboard";
 import { useQueryClient, QueryClient, QueryClientProvider } from "react-query";
 import { useEffect } from "react";
 import { Navigate } from "react-router-dom";
-import StudentSideBar from "../../frontend/src/components/StudentSideBar";
+import StudentSideBar from "./components/StudentSideBar";
 import StudentReport from "./scenes/lecDashboard/StudentReport";
 
 function App() {

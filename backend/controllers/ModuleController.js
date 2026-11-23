@@ -3,8 +3,13 @@ const QuizModel = require("../models/QuizModel");
 //const { v4: uuidv4 } = require("uuid");
 
 module.exports.getModules = async (req, res) => {
-  const modules = await ModuleModel.find();
-  res.send(modules);
+  try {
+    const modules = await ModuleModel.find();
+    res.send(modules);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send({ error: err, msg: "Something went wrong!" });
+  }
 };
 
 module.exports.getModulesById = (req, res) => {
@@ -204,38 +209,45 @@ module.exports.unHideQuestion = (req, res) => {
 };
 
 module.exports.getQuestions = async (req, res) => {
-  const { studentId, moduleId } = req.params;
+  try {
+    const { studentId, moduleId } = req.params;
 
-  const answeredQuestions = await QuizModel.find({ studentId, moduleId })
-    .select("asnweredQuestions.questionId")
-    .exec()
-    .then((quizData) =>
-      quizData.flatMap((data) =>
-        data.asnweredQuestions.map((ans) => ans.questionId)
-      )
+    const answeredQuestions = await QuizModel.find({ studentId, moduleId })
+      .select("asnweredQuestions.questionId")
+      .exec()
+      .then((quizData) =>
+        quizData.flatMap((data) =>
+          (data.asnweredQuestions || []).map((ans) => String(ans.questionId))
+        )
+      );
+
+    const answeredSet = new Set(answeredQuestions);
+
+    const module = await ModuleModel.findById(moduleId)
+      .select("quizQuestions")
+      .exec();
+
+    if (!module) {
+      return res.status(404).send("Module not found");
+    }
+
+    const availableQuestions = module.quizQuestions.filter(
+      (question) => !answeredSet.has(String(question._id))
     );
 
-  const module = await ModuleModel.findById(moduleId)
-    .select("quizQuestions")
-    .exec();
+    if (availableQuestions.length === 0) {
+      return res.status(404).send("Questions are finished");
+    }
 
-  if (!module) {
-    return res.status(404).send("Module not found");
+    const shuffledQuestions = availableQuestions.sort(() => 0.5 - Math.random());
+
+    const randomQuestions = shuffledQuestions.slice(0, 10);
+
+    res.json(randomQuestions);
+  } catch (err) {
+    console.error("Error fetching questions:", err);
+    res.status(500).send({ error: err, msg: "Something went wrong!" });
   }
-
-  const availableQuestions = module.quizQuestions.filter(
-    (question) => !answeredQuestions.includes(question._id)
-  );
-
-  if (availableQuestions.length === 0) {
-    return res.status(404).send("Questions are finished");
-  }
-
-  const shuffledQuestions = availableQuestions.sort(() => 0.5 - Math.random());
-
-  const randomQuestions = shuffledQuestions.slice(0, 10);
-
-  res.json(randomQuestions);
 };
 
 module.exports.getQuestion = async (req, res) => {
@@ -256,17 +268,22 @@ module.exports.getQuestion = async (req, res) => {
 
 
 module.exports.getQuizQuestions = async (req, res) => {
-  const { moduleId } = req.params;
+  try {
+    const { moduleId } = req.params;
 
-  const module = await ModuleModel.findById(moduleId)
-    .select("quizQuestions")
-    .exec();
+    const module = await ModuleModel.findById(moduleId)
+      .select("quizQuestions")
+      .exec();
 
-  if (!module) {
-    return res.status(404).send("Module not found");
+    if (!module) {
+      return res.status(404).send("Module not found");
+    }
+
+    res.json(module);
+  } catch (err) {
+    console.error("Error fetching quiz questions:", err);
+    res.status(500).send({ error: err, msg: "Something went wrong!" });
   }
-
-  res.json(module);
 };
 
 module.exports.addAssessment = (req, res) => {

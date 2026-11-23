@@ -57,6 +57,9 @@ module.exports.getMarksByModuleId = async (req, res) => {
   const { moduleId } = req.params;
 
   const extractAttributes = (obj) => {
+    if (!obj || !Array.isArray(obj.quizQuestions) || obj.quizQuestions.length === 0) {
+      return null;
+    }
     const {
       quizQuestions: [{ questionNumber, complexity }],
     } = obj;
@@ -134,7 +137,7 @@ module.exports.getMarksByModuleId = async (req, res) => {
 
         return {
           id,
-          indexNumber: studentObject.studentId,
+          indexNumber: studentObject?.studentId || "Unknown",
           highestMark,
           lowestMark,
           noOfAttempts,
