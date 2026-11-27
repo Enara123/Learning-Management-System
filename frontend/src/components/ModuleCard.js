@@ -5,6 +5,10 @@ import { confirmAlert } from "react-confirm-alert";
 import "react-confirm-alert/src/react-confirm-alert.css";
 import LMSButton from "./LMSButton";
 import { Box } from "@mui/material";
+import bgImage1 from "../icons/bg1.png";
+import bgImage2 from "../icons/bg2.png";
+import bgImage3 from "../icons/bg3.png";
+import { baseURL } from "../utils/constant";
 
 const ModuleCard = ({ moduleId }) => {
   const [moduleName, setModuleName] = useState("");
@@ -13,7 +17,7 @@ const ModuleCard = ({ moduleId }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/getmodule/${moduleId}`)
+    fetch(`${baseURL}/getmodule/${moduleId}`)
       .then((response) => response.json())
       .then((data) => {
         setModuleName(data.moduleName);
@@ -22,10 +26,6 @@ const ModuleCard = ({ moduleId }) => {
       .catch((error) => {
         console.error("Error fetching module data:", error);
       });
-
-    const bgImage1 = require("../icons/bg1.png");
-    const bgImage2 = require("../icons/bg2.png");
-    const bgImage3 = require("../icons/bg3.png");
 
     const shuffledBgImages = shuffle([bgImage1, bgImage2, bgImage3]);
     setBgImages(shuffledBgImages);

@@ -3,7 +3,7 @@ import "../App.css";
 import hatImage from "../icons/Hat.png";
 import avatarImage from "../icons/avatar2.png";
 import logoutImage from "../icons/logout.png";
-import StudentSideBarData from "../../src/components/StudentSideBarData";
+import StudentSideBarData from "./StudentSideBarData";
 
 function StudentSideBar({ userType }) {
   const onLogout = () => {
