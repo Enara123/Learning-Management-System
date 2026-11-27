@@ -39,7 +39,8 @@ This platform streamlines course administration, automated quiz delivery, and st
 - **Complexity-Tagged Question Bank:** Lecturers can add, edit, delete, hide, or unhide questions and assessments per module, and control access per student batch.
 - **Unseen Randomized Quizzes:** Students receive up to 10 randomized questions they have not previously answered in that module.
 - **Analytics & Automated Grading:** Computes per-student accuracy, attempt counts, highest/lowest scores, complexity breakdowns, rankings, and letter grades (`A` &ge; 75%, `B` &ge; 60%, `C` &ge; 40%, `D` &ge; 30%, `F` &lt; 30%).
-- **PDF Report Generation:** Export formatted student performance tables and charts directly from the Lecturer portal.
+- **Predictive Strong-vs-Weak Analytics & Weak-Side Retesting:** Tracks per-topic mastery using Bayesian Knowledge Tracing (BKT), 3PL Item Response Theory (IRT) ability estimation, response fluency, and FSRS-inspired spaced repetition (`StudentSkillState`). Students take a **Diagnostic Baseline Quiz**, drill weak topics via **Targeted Remediation**, verify improvement with **Weak-Side Retests** (measured by Hake's normalized learning gain $g$), and view **Baseline vs. Current Radar Charts**; lecturers inspect a **Cohort Skill-Gap Heatmap** and live at-risk forecasts.
+- **PDF Report Generation:** Export formatted student performance tables, risk levels, strong/weak topics, and normalized learning gains directly from the Lecturer portal.
 
 ---
 
@@ -88,14 +89,21 @@ Open a second terminal:
 cd frontend
 cp .env.example .env
 npm install
-npm start
+npm start    # Starts Vite dev server (or: npm run dev)
 ```
 
-The React app will open at `http://localhost:3000` and connect to `REACT_APP_API_URL` (`http://localhost:5000/api` by default).
+The React (Vite) app will open at `http://localhost:3000` and connect to `VITE_API_URL` (`http://localhost:5000/api` by default).
 
 ### 4. Seed Initial Accounts (Optional)
 
 You can use [`backend/request.rest`](backend/request.rest) with the VS Code REST Client extension (or Postman/cURL) to create your first Lecturer account (`POST /api/lecturer/save` with a username starting with `L`, e.g. `L_admin`) and Student batch (`POST /api/student/save`).
+
+### 5. Run Backend Unit Tests
+
+```bash
+cd backend
+npm test
+```
 
 ---
 
@@ -118,13 +126,19 @@ All routes are mounted under `/api` in [`backend/Server.js`](backend/Server.js):
 | | `POST /api/student/login` | Authenticate student by `studentId` |
 | **Modules** | `GET /api/getmodules` · `GET /api/getmodule/:id` | List modules or fetch a single module |
 | | `POST /api/savemodule` · `PUT /api/updatemodule/:id` · `DELETE /api/deletemodule/:id` | Create, update, or remove modules |
-| | `PUT /api/module/:id/addquestion` *(+ update / delete / hide / unhide)* | Manage module quiz question bank |
+| | `PUT /api/module/:id/addquestion` *(+ update / delete / hide / unhide)* | Manage topic-tagged module quiz question bank |
 | | `GET /api/module/:moduleId/getquestions/:studentId` | Fetch up to 10 randomized unseen quiz questions |
+| | `GET /api/module/:moduleId/adaptive-quiz/:studentId` | Adaptive question selection (`mode=diagnostic\|standard\|remediate\|retest`) |
 | | `PUT /api/module/:id/addassessment` *(+ update / delete / hide / unhide)* | Manage scheduled module assessments |
 | | `PUT /api/module/:id/batch/save` | Grant a student batch access to a module |
-| **Quizzes** | `GET /api/quiz` · `POST /api/quiz/save` | List or record quiz attempts & answered IDs |
+| **Quizzes & Analytics** | `GET /api/quiz` · `POST /api/quiz/save` | List or record quiz attempts & answered IDs |
+| | `POST /api/quiz/submit` | Server-side quiz grading, BKT/IRT/FSRS skill updates & topic deltas |
 | | `GET /api/quiz/get/:studentId/:moduleId` | Fetch a student's attempts for a module |
-| | `GET /api/quiz/getmarks/:moduleId` | Ranked performance, accuracy, grades & complexity stats |
+| | `GET /api/quiz/getmarks/:moduleId` | Ranked performance, risk levels, predicted scores & complexity stats |
+| | `GET /api/analytics/student/:studentId/module/:moduleId` | Per-topic strong/weak mastery, baseline vs. current & learning gain |
+| | `GET /api/analytics/student/:studentId/overview` | Live student dashboard mastery & weak-topic retest summary |
+| | `GET /api/analytics/module/:moduleId/cohort` | Lecturer cohort skill-gap heatmap & risk breakdown |
+| | `GET /api/analytics/lecturer/overview` | Live lecturer dashboard risk distribution & module pass rates |
 | **Users** | `GET /api/getuser` · `POST /api/saveuser` · `POST /api/login` · `PUT /api/updateuser/:id` · `DELETE /api/deleteuser/:id` | General user account management |
 
 ---
