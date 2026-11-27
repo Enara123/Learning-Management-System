@@ -18,9 +18,13 @@ import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ModuleNav from "../../components/ModuleNav";
 import { useNavigate } from "react-router-dom";
+import { Chip } from "@mui/material";
+import { baseURL } from "../../utils/constant";
 
 const CreateQuiz = () => {
   var { moduleId } = useParams();
+  const normalizedModuleId =
+    moduleId && moduleId.includes("=") ? moduleId.split("=")[1] : moduleId;
   const navigate = useNavigate();
   const theme = useTheme();
   const colors = tokens(theme.colors);
@@ -29,6 +33,8 @@ const CreateQuiz = () => {
   const [selectedAnswer, setSelectedAnswer] = useState("");
   const [sliderValue, setSliderValue] = useState(1);
   const [questionText, setQuestionText] = useState("");
+  const [topicText, setTopicText] = useState("General");
+  const [explanationText, setExplanationText] = useState("");
   const [selectedQuestionIndex, setSelectedQuestionIndex] = useState(null);
   const [selectPreviewQuestion, setSelectPreviewQuestion] = useState(null);
   const handleIncrease = () => {
@@ -63,17 +69,18 @@ const CreateQuiz = () => {
       notify("Please enter a question");
       return;
     } else {
-      moduleId = moduleId.split("=")[1];
-      console.log(moduleId);
+      const cleanTopic = topicText.trim() || "General";
       const newQuestion = {
         questionNumber: questionsData.length + 1,
         question: questionText || "New Question",
+        topic: cleanTopic,
         complexity: sliderValue,
         answers: selectedAnswers.filter((answer) => answer !== undefined),
         correctAnswer:
           selectedAnswer !== ""
             ? selectedAnswers[selectedAnswer]
             : selectedAnswers[0],
+        explanation: explanationText.trim(),
         status: "active",
       };
       setQuestionsData([...questionsData, newQuestion]);
@@ -81,16 +88,18 @@ const CreateQuiz = () => {
       const requestBody = JSON.stringify({
         questionNumber: questionsData.length + 1,
         question: questionText || "New Question",
+        topic: cleanTopic,
         complexity: sliderValue,
         answer: selectedAnswers.filter((answer) => answer !== undefined),
         correctAnswer:
           selectedAnswer !== ""
             ? selectedAnswers[selectedAnswer]
             : selectedAnswers[0],
+        explanation: explanationText.trim(),
         status: "active",
       });
       const response = await fetch(
-        `http://localhost:5000/api/module/${moduleId}/addquestion`,
+        `${baseURL}/module/${normalizedModuleId}/addquestion`,
         {
           method: "PUT",
           headers: {
@@ -101,15 +110,14 @@ const CreateQuiz = () => {
       );
       if (response.ok) {
         const responseData = await response.json();
-        const moduleId = responseData._id;
-        console.log(moduleId);
-        // Navigate to the next page with moduleId
+        console.log(responseData._id);
       } else {
         console.error("Failed to save module" + response.status);
       }
 
       // Reset input fields after adding a question
       setQuestionText("");
+      setExplanationText("");
       setSliderValue(1);
       setSelectedAnswer("");
     }
@@ -127,6 +135,8 @@ const CreateQuiz = () => {
     const index = parseInt(event.target.value);
     setSelectedQuestionIndex(index);
     setQuestionText(questionsData[index]?.question || "");
+    setTopicText(questionsData[index]?.topic || "General");
+    setExplanationText(questionsData[index]?.explanation || "");
     setSliderValue(questionsData[index]?.complexity || 1);
     setSelectedAnswers(questionsData[index]?.answers || {});
 
@@ -154,7 +164,7 @@ const CreateQuiz = () => {
     console.log(questionsData);
   };
 
-  const dynamicHeight = 780 + numberOfAnswers * 55;
+  const dynamicHeight = 960 + numberOfAnswers * 55;
 
   const [selectedAnswers, setSelectedAnswers] = useState([]);
 
@@ -183,6 +193,40 @@ const CreateQuiz = () => {
                 setQuestionText(e.target.value);
               }}
             />
+            <Box
+              display="flex"
+              alignItems="center"
+              sx={{ padding: "15px 30px", paddingLeft: "100px" }}
+            >
+              <Typography variant="h4" sx={{ flex: "0 0 250px" }}>
+                Topic / Skill
+              </Typography>
+              <StyledTextField
+                variant="outlined"
+                placeholder="e.g., OOP, SQL Joins, Recursion"
+                value={topicText}
+                onChange={(e) => setTopicText(e.target.value)}
+                fullWidth
+              />
+            </Box>
+            <Box
+              display="flex"
+              alignItems="center"
+              sx={{ padding: "15px 30px", paddingLeft: "100px" }}
+            >
+              <Typography variant="h4" sx={{ flex: "0 0 250px" }}>
+                Explanation
+              </Typography>
+              <StyledTextField
+                variant="outlined"
+                placeholder="Shown to students during remediation review (optional)"
+                value={explanationText}
+                onChange={(e) => setExplanationText(e.target.value)}
+                multiline
+                rows={2}
+                fullWidth
+              />
+            </Box>
             <Box
               display="flex"
               alignItems="center"
@@ -336,6 +380,17 @@ const CreateQuiz = () => {
                     >
                       {`${index + 1}. ${question.question} ?`}
                     </Typography>
+                    <Chip
+                      label={question.topic || "General"}
+                      size="small"
+                      sx={{ ml: 1 }}
+                    />
+                    <Chip
+                      label={`C${question.complexity || 1}`}
+                      size="small"
+                      variant="outlined"
+                      sx={{ ml: 0.5 }}
+                    />
                   </Box>
                   <Box paddingLeft="20px" paddingTop="10px">
                     {Object.entries(question.answers).map(

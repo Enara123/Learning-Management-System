@@ -1,244 +1,263 @@
-import { Box, Typography, createTheme } from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { Box, Typography, createTheme, Chip, Grid } from "@mui/material";
 import Header from "../../components/Header";
 import PaperBg from "../../components/PaperBg";
-import chart1 from "../../icons/chart1.png";
-import barchart from "../../icons/barchart.png";
-import cp from "../../icons/cp.png";
-import se from "../../icons/se.png";
-import * as React from "react";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
 import { ThemeProvider } from "@emotion/react";
-import LMSButton from "../../components/LMSButton";
+import { Doughnut, Bar } from "react-chartjs-2";
+import "chart.js/auto";
+import { useNavigate } from "react-router-dom";
+import { baseURL } from "../../utils/constant";
 
 const LecDashboard = () => {
+  const [overview, setOverview] = useState(null);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const fetchOverview = async () => {
+      try {
+        const res = await fetch(`${baseURL}/analytics/lecturer/overview`);
+        if (res.ok) {
+          setOverview(await res.json());
+        }
+      } catch (err) {
+        console.error("Error fetching lecturer overview:", err);
+      }
+    };
+    fetchOverview();
+  }, []);
+
+  const modules = overview?.modules || [];
+  const risk = overview?.riskDistribution || {
+    low: 0,
+    medium: 0,
+    high: 0,
+    totalActive: 0,
+  };
+  const gainPct = overview?.overallPerformanceIncrease ?? 0;
+  const upcomingAssessments = overview?.upcomingAssessments || [];
+
+  const riskChartData = {
+    labels: ["Low Risk", "Medium Risk", "High Risk"],
+    datasets: [
+      {
+        data: [risk.low, risk.medium, risk.high],
+        backgroundColor: ["#0BE2E2", "#A09D9D", "#444444"],
+        hoverBackgroundColor: ["#09CACA", "#888585", "#222222"],
+      },
+    ],
+  };
+
+  const passRateChartData = {
+    labels: modules.map((m) => m.moduleName),
+    datasets: [
+      {
+        label: "Pass Rate (%)",
+        data: modules.map((m) => m.passRate),
+        backgroundColor: "#0BE2E2",
+      },
+      {
+        label: "Avg Mastery (%)",
+        data: modules.map((m) => m.avgMastery),
+        backgroundColor: "#444444",
+      },
+    ],
+  };
+
   return (
-    <Box mt="20px">
+    <Box mt="20px" pb="40px">
       <Box>
-        <Header title="Dashboard" subtitle="Welcome to your dashboard" />
+        <Header
+          title="Dashboard"
+          subtitle="Live Cohort Risk Predictions, Pass Rates & Normalized Learning Gain"
+        />
       </Box>
 
-      {/* Main section into two */}
-      <Box display="flex">
-        <Box display="flex">
-          <Box display="flex" flexWrap="wrap">
-            <Box display="flex">
-              {/* Existing Modules Card*/}
-              <Box>
-                <PaperBg customWidth={384} customHeight={412}>
-                  <Typography sx={{ mt: "30px", ml: "50px" }} variant="h4">
-                    Existing Modules
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={8}>
+          <Grid container spacing={2.5}>
+            {/* Existing Modules Card */}
+            <Grid item xs={12} md={5}>
+              <PaperBg customWidth="100%" customMinHeight={380} sx={{ p: "24px" }}>
+                <Typography variant="h4" mb={2}>
+                  Existing Modules ({modules.length})
+                </Typography>
+                {modules.length === 0 ? (
+                  <Typography color="text.secondary">
+                    No modules created yet.
                   </Typography>
-                  {/* 1 Module Info */}
-                  <Box display="flex" sx={{ padding: "20px 40px" }}>
-                    <Box
-                      sx={{
-                        width: "25px",
-                        height: "25px",
-                        backgroundColor: "#A09D9D",
-                      }}
+                ) : (
+                  <Box display="flex" flexDirection="column" gap={2}>
+                    {modules.slice(0, 4).map((mod, idx) => (
+                      <Box
+                        key={mod.moduleId}
+                        display="flex"
+                        sx={{ cursor: "pointer" }}
+                        onClick={() =>
+                          navigate(`/lecturer/module/performance/${mod.moduleId}`)
+                        }
+                      >
+                        <Box
+                          sx={{
+                            width: "18px",
+                            height: "18px",
+                            mt: "4px",
+                            flexShrink: 0,
+                            backgroundColor: idx % 2 === 0 ? "#0BE2E2" : "#666666",
+                          }}
+                        />
+                        <Box sx={{ ml: "14px" }}>
+                          <Typography variant="h5" fontWeight="medium">
+                            {mod.moduleName}
+                          </Typography>
+                          <Typography variant="body2" color="text.secondary">
+                            {mod.noOfAssessments} Assessments •{" "}
+                            {mod.questionCount} Questions • {mod.activeStudents}{" "}
+                            Active
+                          </Typography>
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+                )}
+              </PaperBg>
+            </Grid>
+
+            {/* Student Overview (Predictive Risk) */}
+            <Grid item xs={12} md={7}>
+              <PaperBg customWidth="100%" customMinHeight={380} sx={{ p: "24px" }}>
+                <Typography variant="h4" mb={2}>
+                  Student Risk Overview ({risk.totalActive} active /{" "}
+                  {overview?.totalRegisteredStudents ?? 0} total)
+                </Typography>
+                <Box
+                  display="flex"
+                  alignItems="center"
+                  flexWrap="wrap"
+                  gap={3}
+                  mt={2}
+                >
+                  <Box sx={{ width: 200, height: 200 }}>
+                    <Doughnut
+                      data={riskChartData}
+                      options={{ maintainAspectRatio: false }}
                     />
-                    <Box sx={{ ml: "20px" }}>
-                      <Typography variant="h5" fontWeight="medium">
-                        Software Engineering
+                  </Box>
+                  <Box display="flex" flexDirection="column" gap={1.5}>
+                    <Box display="flex" alignItems="center" gap={1.5}>
+                      <Box
+                        sx={{
+                          width: 20,
+                          height: 20,
+                          backgroundColor: "#0BE2E2",
+                        }}
+                      />
+                      <Typography>Low Risk / On Track — {risk.low}</Typography>
+                    </Box>
+                    <Box display="flex" alignItems="center" gap={1.5}>
+                      <Box
+                        sx={{
+                          width: 20,
+                          height: 20,
+                          backgroundColor: "#A09D9D",
+                        }}
+                      />
+                      <Typography>
+                        Medium Risk Factor — {risk.medium}
                       </Typography>
-                      <Box sx={{ ml: "10px", mt: "10px" }}>
-                        <Typography> 5 Assessments </Typography>
-                        <Typography> 15 Hours of study time </Typography>
-                        <Typography> Moderate difficulty </Typography>
-                      </Box>
+                    </Box>
+                    <Box display="flex" alignItems="center" gap={1.5}>
+                      <Box
+                        sx={{
+                          width: 20,
+                          height: 20,
+                          backgroundColor: "#444444",
+                        }}
+                      />
+                      <Typography>High Risk Factor — {risk.high}</Typography>
                     </Box>
                   </Box>
-                  {/* 2 Module Info */}
-                  <Box display="flex" sx={{ padding: "10px 40px" }}>
+                </Box>
+              </PaperBg>
+            </Grid>
+
+            {/* Module Pass Rate & Mastery */}
+            <Grid item xs={12} md={7}>
+              <PaperBg customWidth="100%" customMinHeight={380} sx={{ p: "24px" }}>
+                <Typography variant="h4" mb={2}>
+                  Module Pass Rate vs. Avg Mastery
+                </Typography>
+                {modules.length > 0 ? (
+                  <Box sx={{ height: 280 }}>
+                    <Bar
+                      data={passRateChartData}
+                      options={{
+                        maintainAspectRatio: false,
+                        scales: { y: { min: 0, max: 100 } },
+                      }}
+                    />
+                  </Box>
+                ) : (
+                  <Typography color="text.secondary">
+                    Create modules and record quiz attempts to populate pass
+                    rates.
+                  </Typography>
+                )}
+              </PaperBg>
+            </Grid>
+
+            {/* Latest Predictive Gain */}
+            <Grid item xs={12} md={5}>
+              <PaperBg customWidth="100%" customMinHeight={380} sx={{ p: "24px" }}>
+                <Typography variant="h4">Remediation Impact</Typography>
+                <Typography
+                  variant="h1"
+                  fontWeight="bold"
+                  color="#0BE2E2"
+                  sx={{ mt: "20px" }}
+                >
+                  {gainPct >= 0 ? "+" : ""}
+                  {gainPct} %
+                </Typography>
+                <Typography variant="body1" color="text.secondary" mb={2}>
+                  Avg Normalized Learning Gain (g)
+                </Typography>
+                <Box display="flex" flexDirection="column" gap={1.5}>
+                  {modules.slice(0, 3).map((m) => (
                     <Box
-                      sx={{
-                        width: "25px",
-                        height: "25px",
-                        backgroundColor: "#666666",
-                      }}
-                    />
-                    <Box sx={{ ml: "20px" }}>
-                      <Typography variant="h5" fontWeight="medium">
-                        C++ Programming
-                      </Typography>
-                      <Box sx={{ ml: "10px", mt: "10px" }}>
-                        <Typography> 5 Assessments </Typography>
-                        <Typography> 20 Hours of study time </Typography>
-                        <Typography> Hard difficulty </Typography>
-                      </Box>
+                      key={m.moduleId}
+                      display="flex"
+                      justifyContent="space-between"
+                      alignItems="center"
+                    >
+                      <Typography variant="body2">{m.moduleName}</Typography>
+                      <Chip
+                        label={`Mastery ${m.avgMastery}% | Gain ${Math.round(
+                          (m.avgGain || 0) * 100
+                        )}%`}
+                        size="small"
+                      />
                     </Box>
-                  </Box>
-                </PaperBg>
-              </Box>
+                  ))}
+                </Box>
+              </PaperBg>
+            </Grid>
+          </Grid>
+        </Grid>
 
-              {/* Students Overview Card*/}
-              <Box>
-                <PaperBg customWidth={669} customHeight={415}>
-                  <Typography sx={{ ml: "50px", mt: "30px" }} variant="h4">
-                    Student Overview
-                  </Typography>
-                  <Box display="flex" sx={{ mt: "50px", padding: "10px 40px" }}>
-                    <img
-                      src={chart1}
-                      alt="Chart"
-                      style={{
-                        marginTop: "10px",
-                        width: "200px",
-                      }}
-                    />
-                    <Box sx={{ mt: "100px", ml: "50px" }}>
-                      <Box display="flex" alignItems="center">
-                        <Box
-                          sx={{
-                            width: "25px",
-                            height: "25px",
-                            backgroundColor: "#0BE2E2",
-                          }}
-                        />
-                        <Typography sx={{ ml: "10px", mt: "10px" }}>
-                          {" "}
-                          Active Learners - 821{" "}
-                        </Typography>
-                      </Box>
-                      <Box display="flex" alignItems="center">
-                        <Box
-                          sx={{
-                            width: "25px",
-                            height: "25px",
-                            backgroundColor: "#A09D9D",
-                          }}
-                        />
-                        <Typography sx={{ ml: "10px", mt: "10px" }}>
-                          {" "}
-                          Learners with medium risk factor - 212{" "}
-                        </Typography>
-                      </Box>
-                      <Box display="flex" alignItems="center">
-                        <Box
-                          sx={{
-                            width: "25px",
-                            height: "25px",
-                            backgroundColor: "#444444",
-                          }}
-                        />
-                        <Typography sx={{ ml: "10px", mt: "10px" }}>
-                          {" "}
-                          Learners with high risk factor - 488{" "}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Box>
-                </PaperBg>
-              </Box>
-            </Box>
-
-            <Box display="flex">
-              {/* Module Pass Rate Card*/}
-              <Box>
-                <PaperBg customWidth={693} customHeight={439}>
-                  <Typography sx={{ ml: "50px", mt: "30px" }} variant="h4">
-                    Module Pass Rate
-                  </Typography>
-                  <Box display="flex" sx={{ mt: "50px", padding: "10px 40px" }}>
-                    <img
-                      src={barchart}
-                      alt="Chart"
-                      style={{
-                        marginTop: "10px",
-                        width: "400px",
-                      }}
-                    />
-                    <Box sx={{ mt: "100px", ml: "20px" }}>
-                      <Box display="flex" alignItems="center">
-                        <Box
-                          sx={{
-                            width: "25px",
-                            height: "25px",
-                            backgroundColor: "#0BE2E2",
-                          }}
-                        />
-                        <Typography sx={{ ml: "10px", mt: "10px" }}>
-                          {" "}
-                          C++ Programming{" "}
-                        </Typography>
-                      </Box>
-                      <Box display="flex" alignItems="center">
-                        <Box
-                          sx={{
-                            width: "25px",
-                            height: "25px",
-                            backgroundColor: "#A09D9D",
-                          }}
-                        />
-                        <Typography sx={{ ml: "10px", mt: "10px" }}>
-                          {" "}
-                          Software Engineering{" "}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Box>
-                </PaperBg>
-              </Box>
-
-              {/* Latest Results Card*/}
-              <Box>
-                <PaperBg customWidth={390} customHeight={439}>
-                  <Typography sx={{ ml: "50px", mt: "30px" }} variant="h4">
-                    Latest Results
-                  </Typography>
-                  <Typography
-                    variant="h1"
-                    fontWeight="bold"
-                    color="#0BE2E2"
-                    sx={{ ml: "50px", mt: "30px" }}
-                  >
-                    12.23 %
-                  </Typography>
-                  <Typography variant="body1" sx={{ ml: "50px", mt: "5px" }}>
-                    Overall Performance Increase
-                  </Typography>
-                  <Box sx={{ ml: "50px", mt: "5px" }}>
-                    <Typography sx={{ mt: "30px" }}>C++ Programming</Typography>
-                    <img
-                      src={cp}
-                      alt="C++"
-                      style={{
-                        marginTop: "10px",
-                        width: "300px",
-                      }}
-                    />
-                    <Typography sx={{ mt: "20px" }}>
-                      Software Engineering
-                    </Typography>
-                    <img
-                      src={se}
-                      alt="se"
-                      style={{
-                        marginTop: "10px",
-                        width: "300px",
-                      }}
-                    />
-                  </Box>
-                </PaperBg>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-
-        <Box>
-          {/* Calender */}
-          <PaperBg customWidth={394} customHeight={890}>
-            <Typography sx={{ ml: "50px", mt: "30px" }} variant="h4">
+        {/* Right Calendar & Upcoming */}
+        <Grid item xs={12} lg={4}>
+          <PaperBg customWidth="100%" customMinHeight={780} sx={{ p: "24px" }}>
+            <Typography variant="h4" mb={1}>
               Assignment Schedule
             </Typography>
-
             <LocalizationProvider dateAdapter={AdapterDayjs}>
               <ThemeProvider theme={createTheme({ palette: { mode: "dark" } })}>
                 <Box
                   sx={{
-                    m: "20px 30px",
+                    my: 2,
                     backgroundColor: "#000",
                     color: "#fff",
                     borderRadius: "20px",
@@ -248,12 +267,34 @@ const LecDashboard = () => {
                 </Box>
               </ThemeProvider>
             </LocalizationProvider>
-            <Typography variant="h6" sx={{ ml: "50px", mt: "30px" }}>
+            <Typography variant="h5" mt={2} mb={1}>
               Upcoming Activities
             </Typography>
+            {upcomingAssessments.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                No upcoming assessments scheduled.
+              </Typography>
+            ) : (
+              upcomingAssessments.map((item, idx) => (
+                <Box
+                  key={idx}
+                  sx={{ borderBottom: "1px solid #EAEAEA", py: 1 }}
+                >
+                  <Typography variant="body2" fontWeight="bold">
+                    {item.moduleName}: {item.assessmentName}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Due:{" "}
+                    {item.dueTime
+                      ? new Date(item.dueTime).toLocaleString()
+                      : "TBD"}
+                  </Typography>
+                </Box>
+              ))
+            )}
           </PaperBg>
-        </Box>
-      </Box>
+        </Grid>
+      </Grid>
     </Box>
   );
 };

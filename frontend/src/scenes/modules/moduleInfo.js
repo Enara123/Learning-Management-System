@@ -6,6 +6,7 @@ import PaperBg from "../../components/PaperBg";
 import LMSButton from "../../components/LMSButton";
 import AssessmentField from "../../components/AssessmentField";
 import AssessmentSchedule from "../../components/AssessmentSchedule";
+import { baseURL } from "../../utils/constant";
 
 const ModuleInfo = () => {
   const [moduleDetails, setModuleDetails] = useState(null);
@@ -17,7 +18,7 @@ const ModuleInfo = () => {
     const fetchModuleDetails = async () => {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/getmodule/${moduleId}`
+          `${baseURL}/getmodule/${moduleId}`
         );
 
         if (!response.ok) {
