@@ -4,6 +4,7 @@ A full-stack **Learning Management System** built with **MongoDB**, **Express.js
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![React 18](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Vite 6](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![Express.js](https://img.shields.io/badge/Express.js-4-000000?logo=express&logoColor=white)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose%208-47A248?logo=mongodb&logoColor=white)
 ![Material UI](https://img.shields.io/badge/Material%20UI-5-007FFF?logo=mui&logoColor=white)
@@ -29,6 +30,35 @@ This platform streamlines course administration, automated quiz delivery, and st
 ### Dual-Role User Workflows
 
 ![Dual-Role User Workflows](docs/images/user-workflows.png)
+
+---
+
+## UI Screenshots
+
+### Student Strong-vs-Weak Profile & Radar Chart
+![Student Strong vs Weak Analytics](docs/images/student-analytics.png)
+
+### Post-Quiz Improvement Proof & Topic Mastery Deltas
+![Adaptive Quiz Results and Improvement Proof](docs/images/adaptive-quiz-results.png)
+
+### Student Dashboard (Weak-Side Alerts & Progress)
+![Student Dashboard](docs/images/student-dashboard.png)
+
+### Lecturer Cohort Skill-Gap Heatmap & Risk Ranking
+![Lecturer Cohort Skill-Gap Heatmap](docs/images/lecturer-heatmap.png)
+
+### Lecturer Dashboard (Live Risk, Pass Rates & Normalized Gain)
+![Lecturer Dashboard](docs/images/lecturer-dashboard.png)
+
+---
+
+## How the Adaptive Learning Loop Works
+
+1. **Diagnostic Baseline (`mode=diagnostic`):** Samples questions evenly across all module topics to establish each student's initial baseline mastery per skill.
+2. **Strong-vs-Weak Profiling (`StudentSkillState`):** After every submission (`POST /api/quiz/submit`), the backend grades answers securely and updates **Bayesian Knowledge Tracing (BKT)** mastery probabilities, **3PL Item Response Theory (IRT)** ability estimates ($\theta$), and **response fluency** (`fluent`, `fragile`, `careless`, `gap`), classifying topics into **Strong**, **Developing**, and **Weak**.
+3. **Weak-Side Remediation (`mode=remediate`):** Targets ~70% weak-topic questions matched to the student's IRT ability, ~20% previously missed items, and ~10% strong-topic reinforcement.
+4. **Spaced Retest & Proof of Improvement (`mode=retest`):** Uses **FSRS-inspired spaced repetition** (`stability`, `dueDate`) to schedule retests with unseen questions in weak topics and quantifies genuine improvement via **Hake's normalized learning gain**:
+   $$g = \frac{\text{Current Mastery} - \text{Baseline Mastery}}{1 - \text{Baseline Mastery}}$$
 
 ---
 
@@ -154,32 +184,41 @@ This project was developed as a collaborative full-stack MERN application to exp
 ```text
 LearningManagement/
 ├── backend/
-│   ├── controllers/        # Express route handlers (Lecturer, Module, Quiz, Student, User)
-│   ├── models/             # Mongoose schemas
+│   ├── controllers/        # Express route handlers (Analytics, Lecturer, Module, Quiz, Student, User)
+│   ├── models/             # Mongoose schemas (incl. StudentSkillStateModel)
 │   ├── routes/             # Express routers mounted under /api
+│   ├── services/           # Psychometric & adaptive engine (BKT, 3PL IRT, FSRS, gain)
+│   ├── tests/              # Node test runner unit tests (adaptiveEngine.test.js)
 │   ├── .env.example        # Environment template (copy to .env)
 │   ├── package.json
 │   ├── request.rest        # Sample HTTP requests for local testing
 │   └── Server.js           # Express + MongoDB entry point
 ├── docs/
 │   └── images/
+│       ├── adaptive-quiz-results.png
 │       ├── architecture.png
+│       ├── lecturer-dashboard.png
+│       ├── lecturer-heatmap.png
+│       ├── student-analytics.png
+│       ├── student-dashboard.png
 │       └── user-workflows.png
 ├── frontend/
-│   ├── public/
+│   ├── index.html          # Vite HTML entry point
+│   ├── public/             # Static icons & manifest
 │   ├── src/
 │   │   ├── components/     # Reusable MUI cards, sidebars, date pickers, quiz fields
 │   │   ├── icons/          # Dashboard & module icons
 │   │   ├── scenes/
-│   │   │   ├── lecDashboard/  # Lecturer dashboard & PDF student report view
-│   │   │   ├── modules/       # Module, quiz, assessment & performance chart views
-│   │   │   ├── student/       # Student dashboard, courses & quiz attempt views
+│   │   │   ├── lecDashboard/  # Live lecturer dashboard & cohort report views
+│   │   │   ├── modules/       # Module, quiz, assessment, heatmap & PDF report views
+│   │   │   ├── student/       # Student dashboard, courses, radar analytics & quiz runner
 │   │   │   └── Login.js
 │   │   ├── utils/
-│   │   │   └── constant.js    # Configurable API base URL
+│   │   │   └── constant.js    # Configurable Vite API base URL (VITE_API_URL)
 │   │   └── App.js
 │   ├── .env.example
-│   └── package.json
+│   ├── package.json
+│   └── vite.config.js      # Vite configuration with JSX-in-.js support
 ├── .editorconfig
 ├── .gitignore
 ├── LICENSE
