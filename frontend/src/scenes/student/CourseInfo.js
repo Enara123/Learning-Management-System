@@ -68,7 +68,12 @@ const CourseInfo = () => {
     return <p>Loading...</p>;
   }
 
-  const { moduleName, quizQuestions, assessment } = moduleDetails;
+  const {
+    _id = moduleId,
+    moduleName,
+    quizQuestions,
+    assessment,
+  } = moduleDetails;
   const paperBgStyle = { padding: "24px" };
 
   const topics = analytics?.topics || [];
@@ -182,6 +187,7 @@ const CourseInfo = () => {
                         data={chartData}
                         options={{
                           maintainAspectRatio: false,
+                          animation: false,
                           scales: {
                             r: { min: 0, max: 100, ticks: { stepSize: 25 } },
                           },
@@ -194,6 +200,7 @@ const CourseInfo = () => {
                         data={chartData}
                         options={{
                           maintainAspectRatio: false,
+                          animation: false,
                           scales: { y: { min: 0, max: 100 } },
                         }}
                       />

@@ -142,7 +142,7 @@ const LecDashboard = () => {
                   <Box sx={{ width: 200, height: 200 }}>
                     <Doughnut
                       data={riskChartData}
-                      options={{ maintainAspectRatio: false }}
+                      options={{ maintainAspectRatio: false, animation: false }}
                     />
                   </Box>
                   <Box display="flex" flexDirection="column" gap={1.5}>
@@ -195,6 +195,7 @@ const LecDashboard = () => {
                       data={passRateChartData}
                       options={{
                         maintainAspectRatio: false,
+                        animation: false,
                         scales: { y: { min: 0, max: 100 } },
                       }}
                     />

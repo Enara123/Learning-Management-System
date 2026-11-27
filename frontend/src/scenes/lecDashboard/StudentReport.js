@@ -65,7 +65,7 @@ const StudentReport = () => {
         <Grid container spacing={4} alignItems="center">
           <Grid item xs={12} md={5}>
             <Box sx={{ textAlign: "center", maxWidth: 340, mx: "auto" }}>
-              <Pie data={pieData} />
+              <Pie data={pieData} options={{ animation: false }} />
               <Typography variant="h4" mt="20px">
                 Cohort Risk Distribution
               </Typography>
@@ -81,6 +81,7 @@ const StudentReport = () => {
                   data={barData}
                   options={{
                     maintainAspectRatio: false,
+                    animation: false,
                     scales: { y: { min: 0, max: 100 } },
                   }}
                 />

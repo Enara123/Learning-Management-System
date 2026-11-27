@@ -329,6 +329,7 @@ const Performance = () => {
                                   Attempt Score vs. Question Complexity
                                 </Typography>
                                 <Line
+                                  options={{ animation: false }}
                                   data={{
                                     labels: Array.from(
                                       { length: row.attempts.length },
@@ -407,6 +408,7 @@ const Performance = () => {
                                       ],
                                     }}
                                     options={{
+                                      animation: false,
                                       scales: { y: { min: 0, max: 100 } },
                                     }}
                                   />
