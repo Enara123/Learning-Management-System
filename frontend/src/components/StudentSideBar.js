@@ -1,49 +1,83 @@
 import React from "react";
 import "../App.css";
-import hatImage from "../icons/Hat.png";
 import avatarImage from "../icons/avatar2.png";
-import logoutImage from "../icons/logout.png";
 import StudentSideBarData from "./StudentSideBarData";
+import SchoolRoundedIcon from "@mui/icons-material/SchoolRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import { Typography, Box } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 
-function StudentSideBar({ userType }) {
+function StudentSideBar() {
+  const navigate = useNavigate();
+
   const onLogout = () => {
-    window.location.pathname = "/";
+    localStorage.removeItem("lecOrStu");
+    navigate("/");
   };
 
   return (
-    <div className="SideBar">
-      <img
-        src={hatImage}
-        alt="Hat"
-        style={{
-          marginTop: "10px",
-          width: "42px",
-        }}
-      />
-      <img
-        src={avatarImage}
-        alt="Avatar"
-        style={{ marginTop: "50px", width: "100px" }}
-      />
-      <p
-        style={{
-          color: "white",
-          marginTop: "20px",
-          fontFamily: "montserrat",
-          fontSize: "20px",
-          width: "100%",
-          display: "flex",
-          justifyContent: "center",
-        }}
-      >
-        John Doe
-      </p>
+    <aside className="SideBar">
+      <div className="SideBarBrand">
+        <div className="SideBarBrandIcon">
+          <SchoolRoundedIcon fontSize="small" />
+        </div>
+        <Box>
+          <Typography
+            sx={{
+              color: "#FFFFFF",
+              fontFamily: "Plus Jakarta Sans, sans-serif",
+              fontWeight: 700,
+              fontSize: "16px",
+              lineHeight: 1.2,
+            }}
+          >
+            LearnPulse
+          </Typography>
+          <Typography
+            sx={{
+              color: "#2DD4BF",
+              fontSize: "11px",
+              fontWeight: 600,
+              textTransform: "uppercase",
+              letterSpacing: "0.06em",
+            }}
+          >
+            Student Portal
+          </Typography>
+        </Box>
+      </div>
+
       <StudentSideBarData />
-      <button className="LogoutButton" onClick={onLogout}>
-        <img src={logoutImage} alt="LogOut" className="LogoutImage" />
-        Log Out
-      </button>
-    </div>
+
+      <div className="SideBarFooter">
+        <div className="SideBarProfile">
+          <img src={avatarImage} alt="Student Avatar" className="SideBarAvatar" />
+          <Box sx={{ minWidth: 0 }}>
+            <Typography
+              sx={{
+                color: "#F8FAFC",
+                fontSize: "13.5px",
+                fontWeight: 600,
+                lineHeight: 1.2,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              John Doe
+            </Typography>
+            <Typography sx={{ color: "#64748B", fontSize: "11.5px" }}>
+              Enrolled Learner
+            </Typography>
+          </Box>
+        </div>
+
+        <button className="LogoutButton" onClick={onLogout}>
+          <LogoutRoundedIcon fontSize="small" />
+          <span>Log Out</span>
+        </button>
+      </div>
+    </aside>
   );
 }
 

@@ -1,44 +1,44 @@
 import React from "react";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import ArticleIcon from "@mui/icons-material/Article";
+import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
+import { useLocation, useNavigate } from "react-router-dom";
+
+const navItems = [
+  {
+    title: "Dashboard",
+    icon: <DashboardRoundedIcon fontSize="small" />,
+    link: "/student",
+    match: (path) => path === "/student",
+  },
+  {
+    title: "Courses",
+    icon: <MenuBookRoundedIcon fontSize="small" />,
+    link: "/student/courses",
+    match: (path) => path.startsWith("/student/course"),
+  },
+];
 
 const StudentSideBarData = () => {
-  const renderContent = () => {
-    return [
-      {
-        title: "Dashboard",
-        icon: <DashboardIcon />,
+  const location = useLocation();
+  const navigate = useNavigate();
 
-        link: "/student",
-      },
-      {
-        title: "Courses",
-        icon: <ArticleIcon />,
-        link: "/student/courses",
-      },
-    ];
-  };
-
-  const content = renderContent().map((val, key) => {
-    return (
-      <ul className="SideBarList">
-        <li
-          key={key}
-          id={window.location.pathname === val.link ? "active" : ""}
-          className="row"
-          onClick={() => {
-            window.location.pathname = val.link;
-          }}
-        >
-          {" "}
-          <div id="icon">{val.icon}</div>
-          <div id="title">{val.title}</div>
-        </li>
-      </ul>
-    );
-  });
-
-  return <div>{content}</div>;
+  return (
+    <ul className="SideBarList">
+      {navItems.map((item) => {
+        const isActive = item.match(location.pathname);
+        return (
+          <li
+            key={item.link}
+            className={`row${isActive ? " active" : ""}`}
+            onClick={() => navigate(item.link)}
+          >
+            <span className="navIcon">{item.icon}</span>
+            <span>{item.title}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 };
 
 export default StudentSideBarData;

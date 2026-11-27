@@ -15,93 +15,136 @@ const QuestionCard = ({
   handleRadioChange,
 }) => {
   return (
-    <Box>
-      <PaperBg customWidth={1020} customMinHeight={420}>
-        <Box sx={{ padding: "30px" }}>
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            alignItems="center"
-            flexWrap="wrap"
-            gap={1}
-            mb={1}
-          >
-            <Typography variant="h4">{`Question ${questionNumber}`}</Typography>
-            <Box display="flex" gap={1} flexWrap="wrap">
-              {topic && (
-                <Chip
-                  label={`Topic: ${topic}`}
-                  size="small"
-                  sx={{ backgroundColor: "#E0F7FA", fontWeight: "bold" }}
-                />
-              )}
-              {complexity && (
-                <Chip
-                  label={`Complexity: ${complexity}/5`}
-                  size="small"
-                  variant="outlined"
-                />
-              )}
-              {attemptMode && (
-                <Chip
-                  label={attemptMode.toUpperCase()}
-                  size="small"
-                  color={attemptMode === "remediate" ? "warning" : "info"}
-                />
-              )}
-            </Box>
-          </Box>
-          <Typography variant="body1" mt="10px" sx={{ fontSize: "24px" }}>
-            {question}
-          </Typography>
-          <Box flexDirection="row">
-            <RadioGroup
-              aria-labelledby="demo-radio-buttons-group-label"
-              value={selectedAnswer}
-              name="radio-buttons-group"
-              onChange={handleRadioChange}
-            >
-              {answer.map((answerOne, index) => (
-                <Box
-                  key={index}
-                  display="flex"
-                  alignItems="center"
-                  sx={{ padding: "18px 20px" }}
-                >
-                  <FormControlLabel value={String(index)} control={<Radio />} label="" />
-                  <Typography variant="h5" sx={{ flex: "0 0 50px" }}>
-                    {` ${String.fromCharCode(65 + index)} .`}
-                  </Typography>
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      flexWrap: "wrap",
-                      border:
-                        selectedAnswer === String(index)
-                          ? "2px solid #0BE2E2"
-                          : "1px solid #A0AAB4",
-                      backgroundColor:
-                        selectedAnswer === String(index)
-                          ? "rgba(11, 226, 226, 0.08)"
-                          : "transparent",
-                      borderRadius: "10px",
-                      width: "100%",
-                      minHeight: "55px",
-                      padding: "10px 20px",
-                      fontSize: "20px",
-                    }}
-                  >
-                    {answerOne}
-                  </Typography>
-                </Box>
-              ))}
-            </RadioGroup>
-          </Box>
+    <PaperBg customWidth="100%" customMinHeight={400} sx={{ p: "28px" }}>
+      <Box
+        display="flex"
+        justifyContent="space-between"
+        alignItems="center"
+        flexWrap="wrap"
+        gap={1}
+        mb={2}
+      >
+        <Typography variant="h4" color="#0F172A">
+          {`Question ${questionNumber}`}
+        </Typography>
+        <Box display="flex" gap={1} flexWrap="wrap">
+          {topic && (
+            <Chip
+              label={`Topic: ${topic}`}
+              size="small"
+              sx={{
+                backgroundColor: "#CCFBF1",
+                color: "#0F766E",
+                fontWeight: 600,
+              }}
+            />
+          )}
+          {complexity && (
+            <Chip
+              label={`Complexity ${complexity}/5`}
+              size="small"
+              variant="outlined"
+              sx={{ borderColor: "#CBD5E1", color: "#475569" }}
+            />
+          )}
+          {attemptMode && (
+            <Chip
+              label={attemptMode.toUpperCase()}
+              size="small"
+              color={attemptMode === "remediate" ? "warning" : "primary"}
+            />
+          )}
         </Box>
-      </PaperBg>
-    </Box>
+      </Box>
+
+      <Typography
+        variant="body1"
+        sx={{
+          fontSize: "19px",
+          fontWeight: 600,
+          color: "#0F172A",
+          lineHeight: 1.5,
+          mb: 2.5,
+        }}
+      >
+        {question}
+      </Typography>
+
+      <RadioGroup
+        aria-labelledby="quiz-options-group"
+        value={selectedAnswer}
+        name="radio-buttons-group"
+        onChange={handleRadioChange}
+      >
+        <Box display="flex" flexDirection="column" gap={1.5}>
+          {answer.map((answerOne, index) => {
+            const isSelected = selectedAnswer === String(index);
+            return (
+              <Box
+                key={index}
+                onClick={() =>
+                  handleRadioChange({ target: { value: String(index) } })
+                }
+                display="flex"
+                alignItems="center"
+                gap={1.5}
+                sx={{
+                  border: isSelected
+                    ? "1.5px solid #0D9488"
+                    : "1px solid #E2E8F0",
+                  backgroundColor: isSelected
+                    ? "rgba(13, 148, 136, 0.06)"
+                    : "#FFFFFF",
+                  borderRadius: "12px",
+                  padding: "10px 16px",
+                  cursor: "pointer",
+                  transition: "border-color 0.15s ease, background-color 0.15s ease",
+                  "&:hover": {
+                    borderColor: "#0D9488",
+                    backgroundColor: isSelected
+                      ? "rgba(13, 148, 136, 0.08)"
+                      : "#F8FAFC",
+                  },
+                }}
+              >
+                <FormControlLabel
+                  value={String(index)}
+                  control={<Radio size="small" />}
+                  label=""
+                  sx={{ m: 0 }}
+                />
+                <Typography
+                  variant="h6"
+                  sx={{
+                    width: "28px",
+                    height: "28px",
+                    borderRadius: "8px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    backgroundColor: isSelected ? "#0D9488" : "#F1F5F9",
+                    color: isSelected ? "#FFFFFF" : "#475569",
+                    flexShrink: 0,
+                  }}
+                >
+                  {String.fromCharCode(65 + index)}
+                </Typography>
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontSize: "15.5px",
+                    color: "#0F172A",
+                    fontWeight: isSelected ? 600 : 400,
+                  }}
+                >
+                  {answerOne}
+                </Typography>
+              </Box>
+            );
+          })}
+        </Box>
+      </RadioGroup>
+    </PaperBg>
   );
 };
 

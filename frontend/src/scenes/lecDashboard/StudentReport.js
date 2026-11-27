@@ -27,12 +27,16 @@ const StudentReport = () => {
   const modules = overview?.modules || [];
 
   const pieData = {
-    labels: ["Low Risk (Strong)", "Medium Risk (Developing)", "High Risk (Weak)"],
+    labels: [
+      "Low Risk (Strong)",
+      "Medium Risk (Developing)",
+      "High Risk (Weak)",
+    ],
     datasets: [
       {
         data: [risk.low, risk.medium, risk.high],
-        backgroundColor: ["#0BE2E2", "#A09D9D", "#444444"],
-        hoverBackgroundColor: ["#09CACA", "#888585", "#222222"],
+        backgroundColor: ["#10B981", "#F59E0B", "#EF4444"],
+        borderWidth: 0,
       },
     ],
   };
@@ -43,36 +47,36 @@ const StudentReport = () => {
       {
         label: "Average Mastery (%)",
         data: modules.map((m) => m.avgMastery),
-        backgroundColor: "#0BE2E2",
+        backgroundColor: "#0D9488",
+        borderRadius: 6,
       },
       {
         label: "Pass Rate (%)",
         data: modules.map((m) => m.passRate),
-        backgroundColor: "#444444",
+        backgroundColor: "#334155",
+        borderRadius: 6,
       },
     ],
   };
 
   return (
-    <Box mt="20px" pb="40px">
-      <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Header
-          title="Students Performance Report"
-          subtitle="Live Cohort Risk Distribution & Module Mastery"
-        />
-      </Box>
-      <PaperBg customWidth="100%" customMinHeight={460} sx={{ p: "30px" }}>
+    <Box pb="24px">
+      <Header
+        title="Students Performance Report"
+        subtitle="Live Cohort Risk Distribution & Module Mastery"
+      />
+      <PaperBg customWidth="100%" sx={{ p: "28px" }}>
         <Grid container spacing={4} alignItems="center">
           <Grid item xs={12} md={5}>
-            <Box sx={{ textAlign: "center", maxWidth: 340, mx: "auto" }}>
+            <Box sx={{ textAlign: "center", maxWidth: 320, mx: "auto" }}>
               <Pie data={pieData} options={{ animation: false }} />
-              <Typography variant="h4" mt="20px">
+              <Typography variant="h4" mt={2}>
                 Cohort Risk Distribution
               </Typography>
             </Box>
           </Grid>
           <Grid item xs={12} md={7}>
-            <Typography variant="h4" mb="16px">
+            <Typography variant="h4" mb={2}>
               Module Mastery vs. Pass Rate
             </Typography>
             {modules.length > 0 ? (

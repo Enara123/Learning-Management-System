@@ -14,6 +14,7 @@ import {
   Grid,
   Tooltip,
 } from "@mui/material";
+import DownloadRoundedIcon from "@mui/icons-material/DownloadRounded";
 import PaperBg from "../../components/PaperBg";
 import Header from "../../components/Header";
 import LMSButton from "../../components/LMSButton";
@@ -24,23 +25,48 @@ import "chart.js/auto";
 import generatePDF from "./reportGenerator";
 import { baseURL } from "../../utils/constant";
 
-const riskChipColor = (riskLevel) => {
-  if (riskLevel === "high") return "error";
-  if (riskLevel === "medium") return "warning";
-  return "success";
+const riskChipProps = (riskLevel) => {
+  if (riskLevel === "high") {
+    return {
+      label: "HIGH",
+      sx: { backgroundColor: "#FFE4E6", color: "#BE123C" },
+    };
+  }
+  if (riskLevel === "medium") {
+    return {
+      label: "MEDIUM",
+      sx: { backgroundColor: "#FEF3C7", color: "#B45309" },
+    };
+  }
+  return {
+    label: "LOW",
+    sx: { backgroundColor: "#D1FAE5", color: "#047857" },
+  };
 };
 
 const heatmapCellStyle = (cell) => {
   if (!cell || cell.attempts === 0) {
-    return { backgroundColor: "#EEEEEE", color: "#666666" };
+    return { backgroundColor: "#F1F5F9", color: "#64748B" };
   }
   if (cell.displayMastery >= 75) {
-    return { backgroundColor: "#B2DFDB", color: "#004D40", fontWeight: "bold" };
+    return {
+      backgroundColor: "#D1FAE5",
+      color: "#065F46",
+      fontWeight: 700,
+    };
   }
   if (cell.displayMastery >= 45) {
-    return { backgroundColor: "#FFE082", color: "#5D4037", fontWeight: "bold" };
+    return {
+      backgroundColor: "#FEF3C7",
+      color: "#92400E",
+      fontWeight: 700,
+    };
   }
-  return { backgroundColor: "#FFCDD2", color: "#B71C1C", fontWeight: "bold" };
+  return {
+    backgroundColor: "#FFE4E6",
+    color: "#9F1239",
+    fontWeight: 700,
+  };
 };
 
 const Performance = () => {
@@ -85,87 +111,97 @@ const Performance = () => {
   const summary = cohortData?.summary;
 
   return (
-    <Box mt="20px" pb="40px">
-      <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Header
-          title="Module Performance & Predictive Analytics"
-          subtitle="Strong vs. Weak Topics, At-Risk Forecasting & Improvement Tracking"
-        />
-      </Box>
-
-      <Box mt="10px" mb="20px">
-        <LMSButton
-          customWidth="240px"
-          customFontSize="16px"
-          onClick={() => generatePDF(attemptData)}
-        >
-          Generate Predictive Report
-        </LMSButton>
-      </Box>
+    <Box pb="24px">
+      <Header
+        title="Module Performance & Predictive Analytics"
+        subtitle={
+          cohortData?.moduleName
+            ? `${cohortData.moduleName} • Strong vs. Weak Topics, Risk Forecasting & Learning Gain`
+            : "Strong vs. Weak Topics, At-Risk Forecasting & Improvement Tracking"
+        }
+        action={
+          <LMSButton
+            customHeight="42px"
+            customFontSize="14px"
+            startIcon={<DownloadRoundedIcon />}
+            onClick={() => generatePDF(attemptData)}
+          >
+            Export Predictive Report
+          </LMSButton>
+        }
+      />
 
       {/* Cohort Predictive KPIs */}
       {summary && (
-        <Grid container spacing={2} mb="24px">
-          <Grid item xs={12} sm={6} md={3}>
-            <PaperBg customWidth="100%" customMinHeight={120} sx={{ p: 2.5 }}>
-              <Typography variant="h6" color="text.secondary">
+        <Grid container spacing={2.5} mb={3}>
+          <Grid item xs={12} sm={6} lg={3}>
+            <PaperBg customWidth="100%" sx={{ p: 2.5 }}>
+              <Typography variant="body2" color="#64748B" fontWeight={600}>
                 Avg Predicted Readiness
               </Typography>
-              <Typography variant="h2" color="#0BE2E2" fontWeight="bold">
+              <Typography variant="h2" color="#0D9488" fontWeight={700} mt={0.5}>
                 {summary.avgPredictedScore}%
               </Typography>
-              <Typography variant="body2">
+              <Typography variant="caption" color="#64748B">
                 Across {summary.totalStudents} active student(s)
               </Typography>
             </PaperBg>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <PaperBg customWidth="100%" customMinHeight={120} sx={{ p: 2.5 }}>
-              <Typography variant="h6" color="text.secondary">
+
+          <Grid item xs={12} sm={6} lg={3}>
+            <PaperBg customWidth="100%" sx={{ p: 2.5 }}>
+              <Typography variant="body2" color="#64748B" fontWeight={600}>
                 Student Risk Breakdown
               </Typography>
-              <Box display="flex" gap={1} mt={1} flexWrap="wrap">
+              <Box display="flex" gap={1} mt={1.2} flexWrap="wrap">
                 <Chip
                   label={`High: ${summary.highRiskCount}`}
-                  color="error"
                   size="small"
+                  sx={{ backgroundColor: "#FFE4E6", color: "#BE123C" }}
                 />
                 <Chip
                   label={`Med: ${summary.mediumRiskCount}`}
-                  color="warning"
                   size="small"
+                  sx={{ backgroundColor: "#FEF3C7", color: "#B45309" }}
                 />
                 <Chip
                   label={`Low: ${summary.lowRiskCount}`}
-                  color="success"
                   size="small"
+                  sx={{ backgroundColor: "#D1FAE5", color: "#047857" }}
                 />
               </Box>
             </PaperBg>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <PaperBg customWidth="100%" customMinHeight={120} sx={{ p: 2.5 }}>
-              <Typography variant="h6" color="text.secondary">
+
+          <Grid item xs={12} sm={6} lg={3}>
+            <PaperBg customWidth="100%" sx={{ p: 2.5 }}>
+              <Typography variant="body2" color="#64748B" fontWeight={600}>
                 Class Weakest Topic
               </Typography>
-              <Typography variant="h4" color="error.main" mt={0.5}>
+              <Typography
+                variant="h4"
+                color="#E11D48"
+                fontWeight={700}
+                mt={0.8}
+              >
                 {summary.weakestTopic || "N/A"}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="caption" color="#64748B">
                 Strongest: {summary.strongestTopic || "N/A"}
               </Typography>
             </PaperBg>
           </Grid>
-          <Grid item xs={12} sm={6} md={3}>
-            <PaperBg customWidth="100%" customMinHeight={120} sx={{ p: 2.5 }}>
-              <Typography variant="h6" color="text.secondary">
+
+          <Grid item xs={12} sm={6} lg={3}>
+            <PaperBg customWidth="100%" sx={{ p: 2.5 }}>
+              <Typography variant="body2" color="#64748B" fontWeight={600}>
                 Avg Normalized Gain (g)
               </Typography>
-              <Typography variant="h2" color="#2E7D32" fontWeight="bold">
+              <Typography variant="h2" color="#10B981" fontWeight={700} mt={0.5}>
                 {summary.avgNormalizedGain >= 0 ? "+" : ""}
                 {Math.round((summary.avgNormalizedGain || 0) * 100)}%
               </Typography>
-              <Typography variant="body2">
+              <Typography variant="caption" color="#64748B">
                 Post-remediation improvement
               </Typography>
             </PaperBg>
@@ -175,16 +211,49 @@ const Performance = () => {
 
       {/* Cohort Skill-Gap Heatmap (Students x Topics) */}
       {topics.length > 0 && (cohortData?.matrix || []).length > 0 && (
-        <Box mb="24px">
-          <PaperBg customWidth="100%" customMinHeight={220} sx={{ p: "24px" }}>
-            <Typography variant="h3" mb="8px">
-              Cohort Skill-Gap Heatmap (Students × Topics)
-            </Typography>
-            <Typography variant="body2" color="text.secondary" mb="16px">
-              Hover any cell to inspect Baseline → Current mastery delta, tier,
-              and response fluency.
-            </Typography>
-            <TableContainer component={Paper} sx={{ maxHeight: 380 }}>
+        <Box mb={3}>
+          <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+            <Box
+              display="flex"
+              justifyContent="space-between"
+              alignItems="center"
+              flexWrap="wrap"
+              gap={1}
+              mb={2}
+            >
+              <Box>
+                <Typography variant="h4">
+                  Cohort Skill-Gap Heatmap (Students × Topics)
+                </Typography>
+                <Typography variant="body2" color="#64748B">
+                  Hover any cell to inspect Baseline → Current mastery delta,
+                  tier, and response fluency.
+                </Typography>
+              </Box>
+              <Box display="flex" gap={1}>
+                <Chip
+                  label="Strong ≥75%"
+                  size="small"
+                  sx={{ backgroundColor: "#D1FAE5", color: "#065F46" }}
+                />
+                <Chip
+                  label="Developing 45–74%"
+                  size="small"
+                  sx={{ backgroundColor: "#FEF3C7", color: "#92400E" }}
+                />
+                <Chip
+                  label="Weak <45%"
+                  size="small"
+                  sx={{ backgroundColor: "#FFE4E6", color: "#9F1239" }}
+                />
+              </Box>
+            </Box>
+
+            <TableContainer
+              component={Paper}
+              elevation={0}
+              sx={{ border: "1px solid #E2E8F0", borderRadius: "12px" }}
+            >
               <Table size="small" stickyHeader>
                 <TableHead>
                   <TableRow>
@@ -199,15 +268,14 @@ const Performance = () => {
                 </TableHead>
                 <TableBody>
                   {cohortData.matrix.map((studentRow) => (
-                    <TableRow key={studentRow.studentId}>
-                      <TableCell>
-                        <strong>{studentRow.indexNumber}</strong>
+                    <TableRow key={studentRow.studentId} hover>
+                      <TableCell sx={{ fontWeight: 600, color: "#0F172A" }}>
+                        {studentRow.indexNumber}
                       </TableCell>
                       <TableCell>
                         <Chip
-                          label={studentRow.riskLevel.toUpperCase()}
                           size="small"
-                          color={riskChipColor(studentRow.riskLevel)}
+                          {...riskChipProps(studentRow.riskLevel)}
                         />
                       </TableCell>
                       {topics.map((topic) => {
@@ -237,7 +305,11 @@ const Performance = () => {
                           >
                             <TableCell
                               align="center"
-                              sx={heatmapCellStyle(cell)}
+                              sx={{
+                                ...heatmapCellStyle(cell),
+                                borderLeft: "2px solid #FFFFFF",
+                                borderBottom: "2px solid #FFFFFF",
+                              }}
                             >
                               {cell && cell.attempts > 0
                                 ? `${cell.displayMastery}%`
@@ -256,180 +328,182 @@ const Performance = () => {
       )}
 
       {/* Student Ranking & Predictive Breakdown */}
-      <Box>
-        <PaperBg customWidth="100%" customMinHeight={420} sx={{ p: "24px" }}>
-          <Typography variant="h3" mb="20px">
-            Ranking & Predictive Breakdown
-          </Typography>
-          <TableContainer component={Paper}>
-            <Table>
-              <TableHead>
-                <TableRow>
-                  <TableCell>Rank</TableCell>
-                  <TableCell>Student ID</TableCell>
-                  <TableCell>Attempts</TableCell>
-                  <TableCell>Avg Marks</TableCell>
-                  <TableCell>Predicted</TableCell>
-                  <TableCell>Risk</TableCell>
-                  <TableCell>Strong Topics</TableCell>
-                  <TableCell>Weak Topics</TableCell>
-                  <TableCell>Gain (g)</TableCell>
-                  <TableCell>Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {attemptData.map((row) => {
-                  const stuMatrix = cohortMatrixByStudent.get(
-                    String(row.studentId)
-                  );
-                  return (
-                    <React.Fragment key={row.id}>
+      <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+        <Typography variant="h4" mb={2}>
+          Ranking & Predictive Breakdown
+        </Typography>
+        <TableContainer
+          component={Paper}
+          elevation={0}
+          sx={{ border: "1px solid #E2E8F0", borderRadius: "12px" }}
+        >
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>Rank</TableCell>
+                <TableCell>Student ID</TableCell>
+                <TableCell>Attempts</TableCell>
+                <TableCell>Avg Marks</TableCell>
+                <TableCell>Predicted</TableCell>
+                <TableCell>Risk</TableCell>
+                <TableCell>Strong Topics</TableCell>
+                <TableCell>Weak Topics</TableCell>
+                <TableCell>Gain (g)</TableCell>
+                <TableCell>Action</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {attemptData.map((row) => {
+                const stuMatrix = cohortMatrixByStudent.get(
+                  String(row.studentId)
+                );
+                return (
+                  <React.Fragment key={row.id}>
+                    <TableRow hover>
+                      <TableCell sx={{ fontWeight: 700 }}>#{row.rank}</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>
+                        {row.indexNumber}
+                      </TableCell>
+                      <TableCell>{row.noOfAttempts}</TableCell>
+                      <TableCell>
+                        {calculateAverageMarks(row.marksPercentage)}% ({row.grade}
+                        )
+                      </TableCell>
+                      <TableCell>
+                        <strong>{row.predictedScorePct ?? 0}%</strong>
+                      </TableCell>
+                      <TableCell>
+                        <Chip size="small" {...riskChipProps(row.riskLevel)} />
+                      </TableCell>
+                      <TableCell>
+                        {(row.strongTopics || []).join(", ") || "—"}
+                      </TableCell>
+                      <TableCell>
+                        {(row.weakTopics || []).join(", ") || "—"}
+                      </TableCell>
+                      <TableCell sx={{ fontWeight: 600, color: "#0D9488" }}>
+                        {row.avgNormalizedGain >= 0 ? "+" : ""}
+                        {Math.round((row.avgNormalizedGain || 0) * 100)}%
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => handleViewClick(row.id)}
+                        >
+                          {expandedRow === row.id ? "Hide" : "Details"}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                    {expandedRow === row.id && (
                       <TableRow>
-                        <TableCell>#{row.rank}</TableCell>
-                        <TableCell>{row.indexNumber}</TableCell>
-                        <TableCell>{row.noOfAttempts}</TableCell>
-                        <TableCell>
-                          {calculateAverageMarks(row.marksPercentage) +
-                            "% (" +
-                            row.grade +
-                            ")"}
-                        </TableCell>
-                        <TableCell>
-                          <strong>{row.predictedScorePct ?? 0}%</strong>
-                        </TableCell>
-                        <TableCell>
-                          <Chip
-                            label={(row.riskLevel || "medium").toUpperCase()}
-                            size="small"
-                            color={riskChipColor(row.riskLevel)}
-                          />
-                        </TableCell>
-                        <TableCell>
-                          {(row.strongTopics || []).join(", ") || "—"}
-                        </TableCell>
-                        <TableCell>
-                          {(row.weakTopics || []).join(", ") || "—"}
-                        </TableCell>
-                        <TableCell>
-                          {row.avgNormalizedGain >= 0 ? "+" : ""}
-                          {Math.round((row.avgNormalizedGain || 0) * 100)}%
-                        </TableCell>
-                        <TableCell>
-                          <Button onClick={() => handleViewClick(row.id)}>
-                            {expandedRow === row.id ? "Hide" : "View"}
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                      {expandedRow === row.id && (
-                        <TableRow>
-                          <TableCell colSpan={10}>
-                            <Grid container spacing={3} sx={{ p: 2 }}>
-                              <Grid item xs={12} md={6}>
-                                <Typography variant="h6" mb={1}>
-                                  Attempt Score vs. Question Complexity
-                                </Typography>
-                                <Line
-                                  options={{ animation: false }}
+                        <TableCell colSpan={10} sx={{ backgroundColor: "#F8FAFC" }}>
+                          <Grid container spacing={3} sx={{ p: 2 }}>
+                            <Grid item xs={12} md={6}>
+                              <Typography variant="h6" mb={1}>
+                                Attempt Score vs. Question Complexity
+                              </Typography>
+                              <Line
+                                options={{ animation: false }}
+                                data={{
+                                  labels: Array.from(
+                                    { length: row.attempts.length },
+                                    (_, i) => `Attempt ${i + 1}`
+                                  ),
+                                  datasets: [
+                                    {
+                                      label: "Score (%)",
+                                      data: row.marksPercentage,
+                                      fill: false,
+                                      borderColor: "#0D9488",
+                                      tension: 0.2,
+                                    },
+                                    {
+                                      label: "Avg Complexity (x20)",
+                                      data: row.attempts.map((item) => {
+                                        const qs = item.questions || [];
+                                        if (qs.length === 0) return 0;
+                                        const totalComplexity = qs.reduce(
+                                          (acc, question) =>
+                                            acc +
+                                            (question?.complexity?.complexity ||
+                                              1),
+                                          0
+                                        );
+                                        return (
+                                          (totalComplexity / qs.length) * 20
+                                        );
+                                      }),
+                                      fill: false,
+                                      borderColor: "#EF4444",
+                                    },
+                                  ],
+                                }}
+                              />
+                            </Grid>
+                            <Grid item xs={12} md={6}>
+                              <Typography variant="h6" mb={1}>
+                                Baseline vs. Current Topic Mastery
+                              </Typography>
+                              {topics.length > 0 && stuMatrix ? (
+                                <Bar
                                   data={{
-                                    labels: Array.from(
-                                      { length: row.attempts.length },
-                                      (_, i) => `Attempt ${i + 1}`
-                                    ),
+                                    labels: topics,
                                     datasets: [
                                       {
-                                        label: "Score (%)",
-                                        data: row.marksPercentage,
-                                        fill: false,
-                                        borderColor: "rgb(75, 192, 192)",
-                                        tension: 0.1,
+                                        label: "Baseline (%)",
+                                        data: topics.map((t) => {
+                                          const c = stuMatrix.topicScores?.[t];
+                                          return c?.baselineMastery !== null &&
+                                            c?.baselineMastery !== undefined
+                                            ? Math.round(
+                                                Math.min(
+                                                  Math.max(
+                                                    c.baselineMastery / 0.95,
+                                                    0
+                                                  ),
+                                                  1
+                                                ) * 100
+                                              )
+                                            : 0;
+                                        }),
+                                        backgroundColor: "#94A3B8",
+                                        borderRadius: 4,
                                       },
                                       {
-                                        label: "Avg Complexity (x20)",
-                                        data: row.attempts.map((item) => {
-                                          const qs = item.questions || [];
-                                          if (qs.length === 0) return 0;
-                                          const totalComplexity = qs.reduce(
-                                            (acc, question) =>
-                                              acc +
-                                              (question?.complexity
-                                                ?.complexity || 1),
-                                            0
-                                          );
-                                          return (
-                                            (totalComplexity / qs.length) * 20
-                                          );
-                                        }),
-                                        fill: false,
-                                        borderColor: "rgb(255, 99, 132)",
+                                        label: "Current (%)",
+                                        data: topics.map(
+                                          (t) =>
+                                            stuMatrix.topicScores?.[t]
+                                              ?.displayMastery || 0
+                                        ),
+                                        backgroundColor: "#0D9488",
+                                        borderRadius: 4,
                                       },
                                     ],
                                   }}
+                                  options={{
+                                    animation: false,
+                                    scales: { y: { min: 0, max: 100 } },
+                                  }}
                                 />
-                              </Grid>
-                              <Grid item xs={12} md={6}>
-                                <Typography variant="h6" mb={1}>
-                                  Baseline vs. Current Topic Mastery
+                              ) : (
+                                <Typography color="text.secondary">
+                                  No topic mastery snapshots yet.
                                 </Typography>
-                                {topics.length > 0 && stuMatrix ? (
-                                  <Bar
-                                    data={{
-                                      labels: topics,
-                                      datasets: [
-                                        {
-                                          label: "Baseline (%)",
-                                          data: topics.map((t) => {
-                                            const c = stuMatrix.topicScores?.[t];
-                                            return c?.baselineMastery !== null &&
-                                              c?.baselineMastery !== undefined
-                                              ? Math.round(
-                                                  Math.min(
-                                                    Math.max(
-                                                      c.baselineMastery / 0.95,
-                                                      0
-                                                    ),
-                                                    1
-                                                  ) * 100
-                                                )
-                                              : 0;
-                                          }),
-                                          backgroundColor:
-                                            "rgba(160, 157, 157, 0.6)",
-                                        },
-                                        {
-                                          label: "Current (%)",
-                                          data: topics.map(
-                                            (t) =>
-                                              stuMatrix.topicScores?.[t]
-                                                ?.displayMastery || 0
-                                          ),
-                                          backgroundColor:
-                                            "rgba(11, 226, 226, 0.75)",
-                                        },
-                                      ],
-                                    }}
-                                    options={{
-                                      animation: false,
-                                      scales: { y: { min: 0, max: 100 } },
-                                    }}
-                                  />
-                                ) : (
-                                  <Typography color="text.secondary">
-                                    No topic mastery snapshots yet.
-                                  </Typography>
-                                )}
-                              </Grid>
+                              )}
                             </Grid>
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </React.Fragment>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </TableContainer>
-        </PaperBg>
-      </Box>
+                          </Grid>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </PaperBg>
     </Box>
   );
 };

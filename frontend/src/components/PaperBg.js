@@ -13,20 +13,26 @@ const PaperBg = ({
   return (
     <Box
       sx={{
-        display: "flex",
-        flexWrap: "wrap",
-        "& > :not(style)": {
-          marginRight: "20px",
-          width: customWidth || 500,
-          height: customHeight || "auto",
-          minHeight: customMinHeight || undefined,
-          borderRadius: "20px",
-          boxShadow: "3px 8px 10px 2px rgba(0, 0, 0, 0.15)",
-          ...sx,
-        },
+        width: customWidth || "100%",
       }}
     >
-      <Paper>{children}</Paper>
+      <Paper
+        elevation={0}
+        sx={{
+          width: "100%",
+          height: customHeight || "auto",
+          minHeight: customMinHeight || undefined,
+          backgroundColor: "#FFFFFF",
+          border: "1px solid #E2E8F0",
+          borderRadius: "16px",
+          boxShadow:
+            "0 1px 3px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03)",
+          boxSizing: "border-box",
+          ...sx,
+        }}
+      >
+        {children}
+      </Paper>
     </Box>
   );
 };

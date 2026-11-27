@@ -14,7 +14,7 @@ const StuAssessmentField = ({
   highlight = false,
 }) => {
   const navigate = useNavigate();
-  const handleAttempt = async () => {
+  const handleAttempt = () => {
     if (quizId) {
       const params = new URLSearchParams();
       if (mode) params.set("mode", mode);
@@ -26,36 +26,48 @@ const StuAssessmentField = ({
       console.log("this is assessment id");
     }
   };
+
   return (
     <Box
       sx={{
-        border: highlight ? "2px solid #0BE2E2" : "1px solid #A0AAB4",
-        backgroundColor: highlight ? "rgba(11, 226, 226, 0.06)" : "transparent",
-        borderRadius: "10px",
-        padding: "12px 16px",
-        marginTop: "16px",
+        border: highlight ? "1.5px solid #0D9488" : "1px solid #E2E8F0",
+        backgroundColor: highlight ? "rgba(13, 148, 136, 0.04)" : "#FFFFFF",
+        borderRadius: "12px",
+        padding: "16px 20px",
+        marginTop: "14px",
+        display: "flex",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 2,
+        flexWrap: "wrap",
+        transition: "border-color 0.15s ease, box-shadow 0.15s ease",
+        "&:hover": {
+          borderColor: "#0D9488",
+          boxShadow: "0 2px 8px rgba(15, 23, 42, 0.05)",
+        },
       }}
     >
-      <Typography variant="h4" fontWeight="bold">
-        {title}
-      </Typography>
-      <Box display="flex" justifyContent="space-between" alignItems="center" mt="6px">
-        <Box display="flex" flexWrap="wrap" gap="16px">
-          <Typography>{questions}</Typography>
-          <Typography>{duration}</Typography>
-        </Box>
-        <Box>
-          <LMSButton
-            sx={{ mt: "0", mb: "0", mr: "10px" }}
-            customWidth="160px"
-            customHeight="40px"
-            customFontSize="14px"
-            onClick={handleAttempt}
-          >
-            {buttonLabel}
-          </LMSButton>
+      <Box sx={{ flex: "1 1 320px" }}>
+        <Typography variant="h5" fontWeight={600} color="#0F172A" mb={0.5}>
+          {title}
+        </Typography>
+        <Box display="flex" flexWrap="wrap" gap="14px">
+          <Typography variant="body2" color="#475569">
+            {questions}
+          </Typography>
+          <Typography variant="body2" color="#64748B">
+            • {duration}
+          </Typography>
         </Box>
       </Box>
+      <LMSButton
+        customWidth="auto"
+        customHeight="38px"
+        customFontSize="13.5px"
+        onClick={handleAttempt}
+      >
+        {buttonLabel}
+      </LMSButton>
     </Box>
   );
 };

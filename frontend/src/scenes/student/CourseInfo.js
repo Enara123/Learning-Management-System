@@ -18,10 +18,23 @@ import { Radar, Bar } from "react-chartjs-2";
 import "chart.js/auto";
 import { baseURL } from "../../utils/constant";
 
-const riskColor = (level) => {
-  if (level === "high") return "error";
-  if (level === "medium") return "warning";
-  return "success";
+const riskChipProps = (level) => {
+  if (level === "high") {
+    return {
+      label: "Risk: HIGH",
+      sx: { backgroundColor: "#FFE4E6", color: "#BE123C" },
+    };
+  }
+  if (level === "medium") {
+    return {
+      label: "Risk: MEDIUM",
+      sx: { backgroundColor: "#FEF3C7", color: "#B45309" },
+    };
+  }
+  return {
+    label: "Risk: LOW",
+    sx: { backgroundColor: "#D1FAE5", color: "#047857" },
+  };
 };
 
 const strengthColor = (status) => {
@@ -65,7 +78,7 @@ const CourseInfo = () => {
   }, [moduleId, studentId]);
 
   if (!moduleDetails) {
-    return <p>Loading...</p>;
+    return <Typography>Loading...</Typography>;
   }
 
   const {
@@ -74,7 +87,6 @@ const CourseInfo = () => {
     quizQuestions,
     assessment,
   } = moduleDetails;
-  const paperBgStyle = { padding: "24px" };
 
   const topics = analytics?.topics || [];
   const attemptedTopics = topics.filter((t) => t.attempts > 0);
@@ -98,33 +110,31 @@ const CourseInfo = () => {
       {
         label: "Baseline Mastery (%)",
         data: baselineValues,
-        backgroundColor: "rgba(160, 157, 157, 0.25)",
-        borderColor: "#888888",
+        backgroundColor: "rgba(148, 163, 184, 0.25)",
+        borderColor: "#94A3B8",
         borderWidth: 2,
       },
       {
         label: "Current Mastery (%)",
         data: currentValues,
-        backgroundColor: "rgba(11, 226, 226, 0.28)",
-        borderColor: "#0BE2E2",
+        backgroundColor: "rgba(13, 148, 136, 0.25)",
+        borderColor: "#0D9488",
         borderWidth: 2,
       },
     ],
   };
 
   return (
-    <Box mt="20px" pb="40px">
-      <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Header
-          title={moduleName || "Course"}
-          subtitle="Predictive Strong vs. Weak Analysis & Adaptive Practice"
-        />
-      </Box>
+    <Box pb="24px">
+      <Header
+        title={moduleName || "Course"}
+        subtitle="Predictive Strong vs. Weak Analysis & Adaptive Practice"
+      />
 
       {/* Predictive Summary & Strong vs Weak Profile */}
       {analytics && (
-        <Box mb="24px">
-          <PaperBg customWidth="100%" customMinHeight={260} sx={paperBgStyle}>
+        <Box mb={3}>
+          <PaperBg customWidth="100%" sx={{ p: "24px" }}>
             <Box
               display="flex"
               justifyContent="space-between"
@@ -133,36 +143,31 @@ const CourseInfo = () => {
               gap={2}
               mb={2}
             >
-              <Typography variant="h3">
+              <Typography variant="h4">
                 Predictive Learning Profile (Strong vs. Weak)
               </Typography>
-              <Box display="flex" gap={1.5} flexWrap="wrap">
+              <Box display="flex" gap={1} flexWrap="wrap">
                 <Chip
-                  label={`Predicted Exam Readiness: ${
+                  label={`Predicted Readiness: ${
                     prediction?.predictedScorePct ?? 0
                   }%`}
-                  color="info"
-                  sx={{ fontWeight: "bold" }}
+                  sx={{ backgroundColor: "#CCFBF1", color: "#0F766E" }}
                 />
+                <Chip {...riskChipProps(prediction?.riskLevel)} />
                 <Chip
-                  label={`Risk: ${(
-                    prediction?.riskLevel || "medium"
-                  ).toUpperCase()}`}
-                  color={riskColor(prediction?.riskLevel)}
-                  sx={{ fontWeight: "bold" }}
-                />
-                <Chip
-                  label={`Normalized Gain (g): ${
-                    analytics.overallNormalizedGain >= 0 ? "+" : ""
-                  }${Math.round((analytics.overallNormalizedGain || 0) * 100)}%`}
+                  label={`Normalized Gain (g): ${analytics.overallNormalizedGain >= 0 ? "+" : ""
+                    }${Math.round((analytics.overallNormalizedGain || 0) * 100)}%`}
                   variant="outlined"
-                  sx={{ fontWeight: "bold" }}
+                  sx={{ borderColor: "#CBD5E1", color: "#334155" }}
                 />
               </Box>
             </Box>
 
             {prediction?.recommendedAction && (
-              <Alert severity={weakTopicNames.length > 0 ? "warning" : "info"} sx={{ mb: 2 }}>
+              <Alert
+                severity={weakTopicNames.length > 0 ? "warning" : "info"}
+                sx={{ mb: 2.5, borderRadius: "10px" }}
+              >
                 <strong>Next Recommended Step:</strong>{" "}
                 {prediction.recommendedAction}
               </Alert>
@@ -172,7 +177,7 @@ const CourseInfo = () => {
               <Grid item xs={12} md={5}>
                 <Box
                   sx={{
-                    height: 300,
+                    height: 310,
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "center",
@@ -182,7 +187,7 @@ const CourseInfo = () => {
                     Baseline vs. Current Topic Mastery
                   </Typography>
                   {topics.length >= 3 ? (
-                    <Box sx={{ height: 260 }}>
+                    <Box sx={{ height: 270 }}>
                       <Radar
                         data={chartData}
                         options={{
@@ -215,17 +220,18 @@ const CourseInfo = () => {
 
               <Grid item xs={12} md={7}>
                 <Typography variant="h5" mb={1.5}>
-                  Topic Mastery Breakdown ({attemptedTopics.length}/{topics.length} assessed)
+                  Topic Mastery Breakdown ({attemptedTopics.length}/{topics.length}{" "}
+                  assessed)
                 </Typography>
                 <Grid container spacing={1.5}>
                   {topics.map((t) => {
                     const baselinePct =
                       t.baselineMastery !== null &&
-                      t.baselineMastery !== undefined
+                        t.baselineMastery !== undefined
                         ? Math.round(
-                            Math.min(Math.max(t.baselineMastery / 0.95, 0), 1) *
-                              100
-                          )
+                          Math.min(Math.max(t.baselineMastery / 0.95, 0), 1) *
+                          100
+                        )
                         : null;
                     const delta =
                       baselinePct !== null
@@ -236,9 +242,10 @@ const CourseInfo = () => {
                       <Grid item xs={12} sm={6} key={t.topic}>
                         <Box
                           sx={{
-                            border: "1px solid #D9D9D9",
+                            border: "1px solid #E2E8F0",
                             borderRadius: "12px",
-                            p: 1.5,
+                            p: 1.75,
+                            backgroundColor: "#FFFFFF",
                           }}
                         >
                           <Box
@@ -247,7 +254,9 @@ const CourseInfo = () => {
                             alignItems="center"
                             mb={0.5}
                           >
-                            <Typography variant="h6">{t.topic}</Typography>
+                            <Typography variant="h6" color="#0F172A">
+                              {t.topic}
+                            </Typography>
                             <Chip
                               label={t.tier}
                               size="small"
@@ -262,16 +271,14 @@ const CourseInfo = () => {
                           <Box
                             display="flex"
                             justifyContent="space-between"
-                            mb={0.5}
+                            mb={0.75}
                           >
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="body2" color="#475569">
                               Mastery: <strong>{t.displayMastery}%</strong>
                               {baselinePct !== null &&
-                                ` (Baseline ${baselinePct}%, ${
-                                  delta >= 0 ? "+" : ""
-                                }${delta}%)`}
+                                ` (${delta >= 0 ? "+" : ""}${delta}%)`}
                             </Typography>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography variant="caption" color="#64748B">
                               {t.attempts > 0 ? t.fluencyFlag : "untested"}
                             </Typography>
                           </Box>
@@ -284,18 +291,24 @@ const CourseInfo = () => {
                                 ? "inherit"
                                 : strengthColor(t.strengthStatus)
                             }
-                            sx={{ height: 8, borderRadius: 4, mb: 1 }}
+                            sx={{
+                              height: 7,
+                              borderRadius: 4,
+                              mb: 1.25,
+                              backgroundColor: "#E2E8F0",
+                            }}
                           />
 
                           <Box
                             display="flex"
                             justifyContent="space-between"
                             alignItems="center"
+                            gap={1}
                           >
-                            <Box display="flex" gap={0.5}>
+                            <Box display="flex" gap={0.5} flexWrap="wrap">
                               {t.dueForRetest && (
                                 <Chip
-                                  label="Due for Retest"
+                                  label="Due"
                                   size="small"
                                   color="warning"
                                   variant="outlined"
@@ -310,10 +323,8 @@ const CourseInfo = () => {
                               )}
                             </Box>
                             <LMSButton
-                              customWidth="120px"
                               customHeight="30px"
                               customFontSize="12px"
-                              sx={{ mt: 0, mb: 0 }}
                               onClick={() =>
                                 navigate(
                                   `/student/courses/attempt-quiz/${moduleId}?mode=remediate&topics=${encodeURIComponent(
@@ -336,22 +347,101 @@ const CourseInfo = () => {
         </Box>
       )}
 
-      <Box display="flex" flexWrap="wrap" gap="24px">
-        <Box sx={{ flex: "1 1 650px" }}>
-          <Box>
-            <PaperBg customWidth="100%" customMinHeight={180} sx={paperBgStyle}>
-              <Typography variant="h3" mb={1}>
+      {/* Bottom 8/4 Grid */}
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={8}>
+          <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+            <Typography variant="h4" mb={1}>
+              Adaptive & Practice Modes
+            </Typography>
+
+            <StuAssessField
+              title="1. Diagnostic Baseline Quiz"
+              questions={`Balanced across ${
+                topics.length || 1
+              } topic(s) • Maps strong vs. weak side`}
+              duration="Duration: 30 mins"
+              quizId={_id}
+              mode="diagnostic"
+              buttonLabel="Start Diagnostic"
+            />
+
+            <StuAssessField
+              title="2. Weak-Side Remediation Drill"
+              questions={
+                weakTopicNames.length > 0
+                  ? `Targets weak areas: ${weakTopicNames.join(", ")}`
+                  : "Targets your lowest-mastery & missed questions"
+              }
+              duration="Adaptive IRT + Missed Items"
+              quizId={_id}
+              mode="remediate"
+              topics={weakTopicNames}
+              buttonLabel="Drill Weak Side"
+              highlight={weakTopicNames.length > 0}
+            />
+
+            <StuAssessField
+              title="3. Weak-Side Retest (Verify Improvement)"
+              questions={
+                dueTopicNames.length > 0
+                  ? `Spaced-repetition check due: ${dueTopicNames.join(", ")}`
+                  : "Unseen questions on weak topics to prove gain"
+              }
+              duration="Measures Normalized Gain (g)"
+              quizId={_id}
+              mode="retest"
+              topics={
+                dueTopicNames.length > 0 ? dueTopicNames : weakTopicNames
+              }
+              buttonLabel="Retest Weak Side"
+              highlight={dueTopicNames.length > 0}
+            />
+
+            <StuAssessField
+              title="4. Standard Practice Quiz"
+              questions={`Question Bank Size: ${
+                quizQuestions ? quizQuestions.length : 0
+              }`}
+              duration="Duration: 30 mins"
+              quizId={_id}
+              mode="standard"
+              buttonLabel="Standard Quiz"
+            />
+
+            {Array.isArray(assessment) &&
+              assessment.map((assessmentItem, index) => (
+                <StuAssessField
+                  key={index}
+                  title={assessmentItem.assessmentName}
+                  questions={`Number of Questions: ${
+                    assessmentItem.assessmentQuestions
+                      ? assessmentItem.assessmentQuestions.length
+                      : assessmentItem.assementQuestions
+                      ? assessmentItem.assementQuestions.length
+                      : 0
+                  }`}
+                  duration="Duration: 30 mins"
+                  assessmentId={assessmentItem._id}
+                />
+              ))}
+          </PaperBg>
+        </Grid>
+
+        <Grid item xs={12} lg={4}>
+          <Box display="flex" flexDirection="column" gap={2.5}>
+            <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+              <Typography variant="h4" mb={1}>
                 Upcoming Activities
               </Typography>
               {Array.isArray(assessment) && assessment.length > 0 ? (
                 assessment.slice(0, 2).map((a, idx) => (
                   <UpcomingAct
                     key={idx}
-                    time={`${a.assessmentName} — Due: ${
-                      a.dueTime
-                        ? new Date(a.dueTime).toLocaleString()
-                        : "Not scheduled"
-                    }`}
+                    time={`${a.assessmentName} — Due: ${a.dueTime
+                      ? new Date(a.dueTime).toLocaleString()
+                      : "Not scheduled"
+                      }`}
                     duration="30 mins"
                   />
                 ))
@@ -359,126 +449,48 @@ const CourseInfo = () => {
                 <UpcomingAct time="No Assessments Scheduled" duration="0" />
               )}
             </PaperBg>
-          </Box>
 
-          <Box mt="24px">
-            <PaperBg customWidth="100%" customMinHeight={480} sx={paperBgStyle}>
-              <Typography variant="h3" mb={1}>
-                Adaptive & Practice Modes
+            <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+              <Typography variant="h4" mb={1.5}>
+                Quiz Attempts
               </Typography>
-
-              <StuAssessField
-                title="1. Diagnostic Baseline Quiz"
-                questions={`Balanced across ${
-                  topics.length || 1
-                } topic(s) • Maps strong vs. weak side`}
-                duration="Duration : 30 mins"
-                quizId={_id}
-                mode="diagnostic"
-                buttonLabel="Start Diagnostic"
-              />
-
-              <StuAssessField
-                title="2. Weak-Side Remediation Drill"
-                questions={
-                  weakTopicNames.length > 0
-                    ? `Targets weak areas: ${weakTopicNames.join(", ")}`
-                    : "Targets your lowest-mastery & missed questions"
-                }
-                duration="Adaptive IRT + Missed Items"
-                quizId={_id}
-                mode="remediate"
-                topics={weakTopicNames}
-                buttonLabel="Drill Weak Side"
-                highlight={weakTopicNames.length > 0}
-              />
-
-              <StuAssessField
-                title="3. Weak-Side Retest (Verify Improvement)"
-                questions={
-                  dueTopicNames.length > 0
-                    ? `Spaced-repetition check due: ${dueTopicNames.join(", ")}`
-                    : "Unseen questions on weak topics to prove gain"
-                }
-                duration="Measures Normalized Gain (g)"
-                quizId={_id}
-                mode="retest"
-                topics={
-                  dueTopicNames.length > 0 ? dueTopicNames : weakTopicNames
-                }
-                buttonLabel="Retest Weak Side"
-                highlight={dueTopicNames.length > 0}
-              />
-
-              <StuAssessField
-                title="4. Standard Practice Quiz"
-                questions={`Question Bank Size : ${
-                  quizQuestions ? quizQuestions.length : 0
-                }`}
-                duration="Duration : 30 mins"
-                quizId={_id}
-                mode="standard"
-                buttonLabel="Standard Quiz"
-              />
-
-              {Array.isArray(assessment) &&
-                assessment.map((assessmentItem, index) => (
-                  <StuAssessField
-                    key={index}
-                    title={assessmentItem.assessmentName}
-                    questions={`Number of Questions : ${
-                      assessmentItem.assessmentQuestions
-                        ? assessmentItem.assessmentQuestions.length
-                        : assessmentItem.assementQuestions
-                        ? assessmentItem.assementQuestions.length
-                        : 0
-                    }`}
-                    duration="Duration : 30 mins"
-                    assessmentId={assessmentItem._id}
-                  />
-                ))}
+              <Box sx={{ overflowY: "auto", maxHeight: "420px" }}>
+                {quizData.length === 0 ? (
+                  <Typography color="text.secondary">
+                    No quiz attempts recorded yet. Start with the Diagnostic
+                    Baseline Quiz!
+                  </Typography>
+                ) : (
+                  [...quizData].reverse().map((quiz, index) => (
+                    <Box key={quiz._id || index} mb={1.5}>
+                      <QuizField
+                        title={`Mode: ${(
+                          quiz.attemptMode || "standard"
+                        ).toUpperCase()}`}
+                        time={quiz.quizDate}
+                        duration={
+                          quiz.durationSeconds
+                            ? `${Math.max(
+                                1,
+                                Math.round(quiz.durationSeconds / 60)
+                              )} min`
+                            : "30 mins"
+                        }
+                        score={`${quiz.marks} / ${
+                          quiz.totalQuestions ||
+                          quiz.responses?.length ||
+                          quiz.asnweredQuestions?.length ||
+                          10
+                        }`}
+                      />
+                    </Box>
+                  ))
+                )}
+              </Box>
             </PaperBg>
           </Box>
-        </Box>
-
-        <Box sx={{ flex: "0 1 420px" }}>
-          <PaperBg customWidth="100%" customMinHeight={680} sx={paperBgStyle}>
-            <Typography variant="h3" mb={2}>
-              Quiz Attempts
-            </Typography>
-            <Box sx={{ overflowY: "auto", maxHeight: "600px" }}>
-              {quizData.length === 0 ? (
-                <Typography color="text.secondary">
-                  No quiz attempts recorded yet. Start with the Diagnostic
-                  Baseline Quiz!
-                </Typography>
-              ) : (
-                [...quizData].reverse().map((quiz, index) => (
-                  <Box key={quiz._id || index} mb={2}>
-                    <QuizField
-                      title={`Mode: ${(
-                        quiz.attemptMode || "standard"
-                      ).toUpperCase()}`}
-                      time={quiz.quizDate}
-                      duration={
-                        quiz.durationSeconds
-                          ? `${Math.max(1, Math.round(quiz.durationSeconds / 60))} min`
-                          : "30 mins"
-                      }
-                      score={`${quiz.marks} / ${
-                        quiz.totalQuestions ||
-                        quiz.responses?.length ||
-                        quiz.asnweredQuestions?.length ||
-                        10
-                      }`}
-                    />
-                  </Box>
-                ))
-              )}
-            </Box>
-          </PaperBg>
-        </Box>
-      </Box>
+        </Grid>
+      </Grid>
     </Box>
   );
 };

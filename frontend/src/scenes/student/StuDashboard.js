@@ -1,22 +1,14 @@
 import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Typography,
-  createTheme,
-  LinearProgress,
-  Chip,
-  Grid,
-} from "@mui/material";
+import { Box, Typography, LinearProgress, Chip, Grid } from "@mui/material";
 import Header from "../../components/Header";
 import PaperBg from "../../components/PaperBg";
-import courses from "../../icons/courses.png";
-import completed from "../../icons/completed.png";
-import study from "../../icons/study.png";
 import LMSButton from "../../components/LMSButton";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import { DateCalendar } from "@mui/x-date-pickers/DateCalendar";
-import { ThemeProvider } from "@emotion/react";
+import MenuBookRoundedIcon from "@mui/icons-material/MenuBookRounded";
+import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import { useNavigate } from "react-router-dom";
 import { baseURL } from "../../utils/constant";
 
@@ -59,214 +51,282 @@ const StuDashboard = () => {
   const recentActivity = overview?.recentActivity || [];
 
   return (
-    <Box mt="20px" pb="40px">
-      <Box display="flex" justifyContent="space-between" alignItems="center">
-        <Header
-          title="Dashboard"
-          subtitle={`Welcome${
-            overview?.studentCode ? `, ${overview.studentCode}` : ""
-          } — Live Mastery & Weak-Topic Insights`}
-        />
-      </Box>
+    <Box pb="24px">
+      <Header
+        title="Student Dashboard"
+        subtitle={`Welcome${
+          overview?.studentCode ? `, ${overview.studentCode}` : ""
+        } — Live Mastery & Weak-Topic Insights`}
+      />
 
-      <Box display="flex" flexWrap="wrap" gap="20px">
-        {/* Left KPI Column */}
-        <Box display="flex" flexDirection="column" gap="12px">
-          <PaperBg customWidth={320} customHeight={220}>
-            <Box sx={{ textAlign: "center", p: 2 }}>
-              <img
-                src={courses}
-                alt="courses"
-                style={{ marginTop: "20px", width: "56px" }}
-              />
-              <Typography variant="h1" fontWeight="bold" color="#0BE2E2">
-                {activeCourses}
-              </Typography>
-              <Typography variant="h6">Active Courses</Typography>
-            </Box>
-          </PaperBg>
-
-          <PaperBg customWidth={320} customHeight={220}>
-            <Box sx={{ textAlign: "center", p: 2 }}>
-              <img
-                src={completed}
-                alt="completed"
-                style={{ marginTop: "20px", width: "56px" }}
-              />
-              <Typography variant="h1" fontWeight="bold" color="#0BE2E2">
-                {completedCourses}
-              </Typography>
-              <Typography variant="h6">Mastered Courses</Typography>
-            </Box>
-          </PaperBg>
-
-          <PaperBg customWidth={320} customHeight={220}>
-            <Box sx={{ textAlign: "center", p: 2 }}>
-              <img
-                src={study}
-                alt="study"
-                style={{ marginTop: "20px", width: "56px" }}
-              />
-              <Typography
-                variant="h1"
-                fontWeight="bold"
-                color="#0BE2E2"
-                sx={{ mt: "8px" }}
+      {/* Top KPI Row */}
+      <Grid container spacing={2.5} mb={3}>
+        <Grid item xs={12} sm={4}>
+          <PaperBg customWidth="100%" sx={{ p: "20px" }}>
+            <Box display="flex" alignItems="center" gap={2}>
+              <Box
+                sx={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: "12px",
+                  backgroundColor: "rgba(13, 148, 136, 0.12)",
+                  color: "#0D9488",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
               >
-                {studyDuration}
-              </Typography>
-              <Typography variant="h6">Total Study Time</Typography>
+                <MenuBookRoundedIcon />
+              </Box>
+              <Box>
+                <Typography variant="body2" color="#64748B" fontWeight={600}>
+                  Active Courses
+                </Typography>
+                <Typography variant="h2" color="#0F172A">
+                  {activeCourses}
+                </Typography>
+              </Box>
             </Box>
           </PaperBg>
-        </Box>
+        </Grid>
 
-        {/* Center Analytics & Courses */}
-        <Box sx={{ flex: "1 1 520px" }} display="flex" flexDirection="column" gap="20px">
-          <PaperBg customWidth="100%" customMinHeight={220} sx={{ p: "24px" }}>
-            <Typography variant="h4" mb={1.5}>
-              Weak-Side Alerts & Due Retests
-            </Typography>
-            {weakTopics.length === 0 && dueRetests.length === 0 ? (
+        <Grid item xs={12} sm={4}>
+          <PaperBg customWidth="100%" sx={{ p: "20px" }}>
+            <Box display="flex" alignItems="center" gap={2}>
+              <Box
+                sx={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: "12px",
+                  backgroundColor: "rgba(16, 185, 129, 0.12)",
+                  color: "#10B981",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <VerifiedRoundedIcon />
+              </Box>
               <Box>
-                <Typography color="text.secondary" mb={1}>
+                <Typography variant="body2" color="#64748B" fontWeight={600}>
+                  Mastered Courses
+                </Typography>
+                <Typography variant="h2" color="#0F172A">
+                  {completedCourses}
+                </Typography>
+              </Box>
+            </Box>
+          </PaperBg>
+        </Grid>
+
+        <Grid item xs={12} sm={4}>
+          <PaperBg customWidth="100%" sx={{ p: "20px" }}>
+            <Box display="flex" alignItems="center" gap={2}>
+              <Box
+                sx={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: "12px",
+                  backgroundColor: "rgba(79, 70, 229, 0.12)",
+                  color: "#4F46E5",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <AccessTimeRoundedIcon />
+              </Box>
+              <Box>
+                <Typography variant="body2" color="#64748B" fontWeight={600}>
+                  Total Study Time
+                </Typography>
+                <Typography variant="h2" color="#0F172A">
+                  {studyDuration}
+                </Typography>
+              </Box>
+            </Box>
+          </PaperBg>
+        </Grid>
+      </Grid>
+
+      {/* Main 8/4 Content Grid */}
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={8}>
+          <Box display="flex" flexDirection="column" gap={2.5}>
+            <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+              <Typography variant="h4" mb={1.5}>
+                Weak-Side Alerts & Due Retests
+              </Typography>
+              {weakTopics.length === 0 && dueRetests.length === 0 ? (
+                <Typography color="text.secondary">
                   {upcomingAssessments.length > 0
                     ? `Next Assessment: ${upcomingAssessments[0].moduleName} — ${upcomingAssessments[0].assessmentName}`
                     : "No weak topics flagged right now. Take a Diagnostic Baseline Quiz inside a course to map your strengths."}
                 </Typography>
-              </Box>
-            ) : (
-              <Grid container spacing={1.5}>
-                {(dueRetests.length > 0 ? dueRetests : weakTopics)
-                  .slice(0, 4)
-                  .map((item, idx) => (
-                    <Grid item xs={12} sm={6} key={`${item.moduleId}-${item.topic}-${idx}`}>
-                      <Box
-                        sx={{
-                          border: "1px solid #FFCDD2",
-                          backgroundColor: "rgba(211, 47, 47, 0.04)",
-                          borderRadius: "10px",
-                          p: 1.5,
-                        }}
+              ) : (
+                <Grid container spacing={2}>
+                  {(dueRetests.length > 0 ? dueRetests : weakTopics)
+                    .slice(0, 4)
+                    .map((item, idx) => (
+                      <Grid
+                        item
+                        xs={12}
+                        sm={6}
+                        key={`${item.moduleId}-${item.topic}-${idx}`}
                       >
                         <Box
-                          display="flex"
-                          justifyContent="space-between"
-                          alignItems="center"
-                          mb={0.5}
+                          sx={{
+                            border: "1px solid #FECDD3",
+                            backgroundColor: "#FFF1F2",
+                            borderRadius: "12px",
+                            p: 2,
+                          }}
                         >
-                          <Typography variant="h6">{item.topic}</Typography>
+                          <Box
+                            display="flex"
+                            justifyContent="space-between"
+                            alignItems="center"
+                            mb={0.5}
+                          >
+                            <Typography variant="h5" color="#0F172A">
+                              {item.topic}
+                            </Typography>
+                            <Chip
+                              label={`${item.displayMastery}%`}
+                              size="small"
+                              sx={{
+                                backgroundColor: "#FFE4E6",
+                                color: "#BE123C",
+                              }}
+                            />
+                          </Box>
+                          <Typography variant="body2" color="#64748B" mb={1.5}>
+                            {item.moduleName}
+                          </Typography>
+                          <LMSButton
+                            customHeight="34px"
+                            customFontSize="13px"
+                            onClick={() =>
+                              navigate(
+                                `/student/courses/attempt-quiz/${item.moduleId}?mode=${
+                                  dueRetests.length > 0 ? "retest" : "remediate"
+                                }&topics=${encodeURIComponent(item.topic)}`
+                              )
+                            }
+                          >
+                            {dueRetests.length > 0
+                              ? "Retest Now"
+                              : "Drill Topic"}
+                          </LMSButton>
+                        </Box>
+                      </Grid>
+                    ))}
+                </Grid>
+              )}
+            </PaperBg>
+
+            <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+              <Typography variant="h4" mb={2}>
+                Course Mastery Progress
+              </Typography>
+              {moduleProgress.length === 0 ? (
+                <Typography color="text.secondary">
+                  No enrolled courses available yet.
+                </Typography>
+              ) : (
+                <Box display="flex" flexDirection="column" gap={1.5}>
+                  {moduleProgress.map((mod) => (
+                    <Box
+                      key={mod.moduleId}
+                      onClick={() =>
+                        navigate(`/student/course-info/${mod.moduleId}`)
+                      }
+                      sx={{
+                        border: "1px solid #E2E8F0",
+                        borderRadius: "12px",
+                        p: 2,
+                        cursor: "pointer",
+                        transition:
+                          "border-color 0.15s ease, box-shadow 0.15s ease",
+                        "&:hover": {
+                          borderColor: "#0D9488",
+                          boxShadow: "0 4px 12px rgba(15, 23, 42, 0.05)",
+                        },
+                      }}
+                    >
+                      <Box
+                        display="flex"
+                        justifyContent="space-between"
+                        alignItems="center"
+                        flexWrap="wrap"
+                        gap={1}
+                        mb={0.5}
+                      >
+                        <Typography variant="h5" color="#0F172A">
+                          {mod.moduleName}
+                        </Typography>
+                        <Box display="flex" gap={1}>
                           <Chip
-                            label={`${item.displayMastery}%`}
+                            label={`Mastery: ${mod.avgMasteryPct}%`}
                             size="small"
-                            color="error"
+                            sx={{
+                              backgroundColor: "#CCFBF1",
+                              color: "#0F766E",
+                            }}
+                          />
+                          <Chip
+                            label={`Predicted: ${mod.predictedScorePct}%`}
+                            size="small"
+                            variant="outlined"
+                            sx={{ borderColor: "#CBD5E1", color: "#475569" }}
                           />
                         </Box>
-                        <Typography variant="body2" color="text.secondary" mb={1}>
-                          {item.moduleName}
-                        </Typography>
-                        <LMSButton
-                          customWidth="140px"
-                          customHeight="32px"
-                          customFontSize="12px"
-                          sx={{ mt: 0, mb: 0 }}
-                          onClick={() =>
-                            navigate(
-                              `/student/courses/attempt-quiz/${item.moduleId}?mode=${
-                                dueRetests.length > 0 ? "retest" : "remediate"
-                              }&topics=${encodeURIComponent(item.topic)}`
-                            )
-                          }
-                        >
-                          {dueRetests.length > 0 ? "Retest Now" : "Drill Topic"}
-                        </LMSButton>
                       </Box>
-                    </Grid>
-                  ))}
-              </Grid>
-            )}
-          </PaperBg>
-
-          <PaperBg customWidth="100%" customMinHeight={440} sx={{ p: "24px" }}>
-            <Typography variant="h4" mb={2}>
-              Course Mastery Progress
-            </Typography>
-            {moduleProgress.length === 0 ? (
-              <Typography color="text.secondary">
-                No enrolled courses available yet.
-              </Typography>
-            ) : (
-              <Box display="flex" flexDirection="column" gap={2}>
-                {moduleProgress.map((mod) => (
-                  <Box
-                    key={mod.moduleId}
-                    sx={{
-                      border: "1px solid #E0E0E0",
-                      borderRadius: "12px",
-                      p: 2,
-                      cursor: "pointer",
-                    }}
-                    onClick={() =>
-                      navigate(`/student/course-info/${mod.moduleId}`)
-                    }
-                  >
-                    <Box
-                      display="flex"
-                      justifyContent="space-between"
-                      alignItems="center"
-                      mb={0.5}
-                    >
-                      <Typography variant="h5">{mod.moduleName}</Typography>
-                      <Box display="flex" gap={1}>
-                        <Chip
-                          label={`Mastery: ${mod.avgMasteryPct}%`}
-                          size="small"
-                          color="info"
-                        />
-                        <Chip
-                          label={`Predicted: ${mod.predictedScorePct}%`}
-                          size="small"
-                          variant="outlined"
-                        />
-                      </Box>
+                      <LinearProgress
+                        variant="determinate"
+                        value={mod.avgMasteryPct}
+                        sx={{
+                          height: 8,
+                          borderRadius: 4,
+                          my: 1.2,
+                          backgroundColor: "#E2E8F0",
+                        }}
+                      />
+                      <Typography variant="body2" color="#64748B">
+                        <strong>Strong:</strong>{" "}
+                        {mod.strongTopics.join(", ") || "—"} &nbsp;•&nbsp;{" "}
+                        <strong>Weak:</strong>{" "}
+                        {mod.weakTopics.join(", ") || "—"}
+                      </Typography>
                     </Box>
-                    <LinearProgress
-                      variant="determinate"
-                      value={mod.avgMasteryPct}
-                      sx={{ height: 10, borderRadius: 5, my: 1 }}
-                    />
-                    <Typography variant="body2" color="text.secondary">
-                      Strong: {mod.strongTopics.join(", ") || "—"} | Weak:{" "}
-                      {mod.weakTopics.join(", ") || "—"}
-                    </Typography>
-                  </Box>
-                ))}
-              </Box>
-            )}
-          </PaperBg>
-        </Box>
+                  ))}
+                </Box>
+              )}
+            </PaperBg>
+          </Box>
+        </Grid>
 
-        {/* Right Calendar & Recent Activity */}
-        <Box sx={{ flex: "0 1 380px" }}>
-          <PaperBg customWidth="100%" customMinHeight={680} sx={{ p: "20px" }}>
-            <Typography sx={{ mt: "10px", textAlign: "center" }} variant="h4">
+        <Grid item xs={12} lg={4}>
+          <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+            <Typography variant="h4" mb={1.5}>
               Event Calendar
             </Typography>
             <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <ThemeProvider theme={createTheme({ palette: { mode: "dark" } })}>
-                <Box
-                  sx={{
-                    m: "16px 10px",
-                    backgroundColor: "#000",
-                    color: "#fff",
-                    borderRadius: "20px",
-                  }}
-                >
-                  <DateCalendar />
-                </Box>
-              </ThemeProvider>
+              <Box
+                sx={{
+                  border: "1px solid #E2E8F0",
+                  borderRadius: "12px",
+                  backgroundColor: "#F8FAFC",
+                  overflow: "hidden",
+                  mb: 2.5,
+                  "& .MuiDateCalendar-root": { width: "100%" },
+                }}
+              >
+                <DateCalendar />
+              </Box>
             </LocalizationProvider>
 
-            <Typography sx={{ mt: "16px", mb: "8px" }} variant="h4">
+            <Typography variant="h5" mb={1.5}>
               Recent Activity
             </Typography>
             {recentActivity.length === 0 ? (
@@ -274,36 +334,41 @@ const StuDashboard = () => {
                 No recent quiz attempts yet.
               </Typography>
             ) : (
-              <Box display="flex" flexDirection="column" gap={1}>
+              <Box display="flex" flexDirection="column" gap={1.2}>
                 {recentActivity.map((act, idx) => (
                   <Box
                     key={idx}
                     sx={{
-                      borderBottom: "1px solid #EAEAEA",
-                      pb: 1,
+                      p: 1.5,
+                      borderRadius: "10px",
+                      border: "1px solid #E2E8F0",
+                      backgroundColor: "#F8FAFC",
                       display: "flex",
                       justifyContent: "space-between",
+                      alignItems: "center",
                     }}
                   >
                     <Box>
-                      <Typography variant="body2" fontWeight="bold">
+                      <Typography variant="body2" fontWeight={600} color="#0F172A">
                         {act.moduleName}
                       </Typography>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography variant="caption" color="#64748B">
                         {(act.attemptMode || "standard").toUpperCase()} •{" "}
                         {new Date(act.quizDate).toLocaleDateString()}
                       </Typography>
                     </Box>
-                    <Typography variant="h6" color="#0BE2E2">
-                      {act.scorePercentage}%
-                    </Typography>
+                    <Chip
+                      label={`${act.scorePercentage}%`}
+                      size="small"
+                      sx={{ backgroundColor: "#CCFBF1", color: "#0F766E" }}
+                    />
                   </Box>
                 ))}
               </Box>
             )}
           </PaperBg>
-        </Box>
-      </Box>
+        </Grid>
+      </Grid>
     </Box>
   );
 };

@@ -22,28 +22,25 @@ const QuestionPreview = ({ number, active, answered, onClick }) => {
       onClick={onClick}
       sx={{
         cursor: "pointer",
-        width: "35px",
-        height: "46px",
-        backgroundColor: "#D9D9D9",
-        margin: "8px",
-        borderRadius: "4px",
-        overflow: "hidden",
+        width: "40px",
+        height: "40px",
+        borderRadius: "10px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        fontWeight: 700,
+        fontSize: "14px",
+        border: active ? "2px solid #0D9488" : "1px solid #E2E8F0",
+        backgroundColor: active
+          ? "#0D9488"
+          : answered
+          ? "#D1FAE5"
+          : "#F8FAFC",
+        color: active ? "#FFFFFF" : answered ? "#065F46" : "#475569",
+        transition: "all 0.15s ease",
       }}
     >
-      <Typography variant="h6" textAlign="center" color="#000000">
-        {number}
-      </Typography>
-      <Box
-        sx={{
-          width: "35px",
-          height: "23px",
-          backgroundColor: active
-            ? "#0BE2E2"
-            : answered
-              ? "#2E7D32"
-              : "#505050",
-        }}
-      />
+      {number}
     </Box>
   );
 };
@@ -206,14 +203,14 @@ const AttemptQuiz = () => {
   const formatTime = (seconds) => {
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    return `${String(minutes).padStart(2, "0")} Minutes ${String(
+    return `${String(minutes).padStart(2, "0")}:${String(
       remainingSeconds
-    ).padStart(2, "0")} Seconds`;
+    ).padStart(2, "0")}`;
   };
 
   if (questionData === null) {
     return (
-      <Box mt="20px">
+      <Box>
         <Header title="Attempt Quiz" subtitle={`Mode: ${mode}`} />
         <Typography>Loading adaptive questions...</Typography>
       </Box>
@@ -222,15 +219,14 @@ const AttemptQuiz = () => {
 
   if (questionData.length === 0) {
     return (
-      <Box mt="20px">
+      <Box>
         <Header title="Attempt Quiz" subtitle={`Mode: ${mode}`} />
         <Alert severity="info" sx={{ maxWidth: 700, mb: 2 }}>
           {errorMessage ||
             "All unseen questions in standard mode have been completed! Try Weak-Side Remediation or Retest mode to reinforce or verify your weak topics."}
         </Alert>
-        <Box display="flex" gap={2}>
+        <Box display="flex" gap={1.5}>
           <LMSButton
-            customWidth="220px"
             onClick={() =>
               navigate(
                 `/student/courses/attempt-quiz/${moduleId}?mode=remediate`
@@ -261,13 +257,13 @@ const AttemptQuiz = () => {
     } = submissionResult;
 
     return (
-      <Box mt="20px" pb="40px">
+      <Box pb="24px">
         <Header
           title="Quiz Results & Improvement Proof"
           subtitle={`Mode: ${mode.toUpperCase()} • Score: ${marks}/${totalQuestions} (${scorePercentage}%)`}
         />
 
-        <PaperBg customWidth="100%" customMinHeight={220} sx={{ p: "24px", mb: "24px" }}>
+        <PaperBg customWidth="100%" sx={{ p: "24px", mb: 3 }}>
           <Box
             display="flex"
             justifyContent="space-between"
@@ -277,10 +273,10 @@ const AttemptQuiz = () => {
             mb={2}
           >
             <Box>
-              <Typography variant="h2" color="#0BE2E2" fontWeight="bold">
+              <Typography variant="h1" color="#0D9488" fontWeight={700}>
                 {marks} / {totalQuestions} ({scorePercentage}%)
               </Typography>
-              <Typography variant="body1" color="text.secondary">
+              <Typography variant="body1" color="#475569" mt={0.5}>
                 Predicted Exam Readiness:{" "}
                 <strong>{prediction?.predictedScorePct ?? scorePercentage}%</strong>{" "}
                 • Risk Level:{" "}
@@ -289,11 +285,9 @@ const AttemptQuiz = () => {
                 </strong>
               </Typography>
             </Box>
-            <Box display="flex" gap={1.5} flexWrap="wrap">
+            <Box display="flex" gap={1.5} flexWrap="wrap" alignItems="center">
               <LMSButton
-                customWidth="200px"
-                customHeight="42px"
-                customFontSize="14px"
+                customHeight="40px"
                 onClick={() =>
                   navigate(
                     `/student/courses/attempt-quiz/${moduleId}?mode=remediate`
@@ -303,9 +297,7 @@ const AttemptQuiz = () => {
                 Drill Weak Areas
               </LMSButton>
               <LMSButton
-                customWidth="200px"
-                customHeight="42px"
-                customFontSize="14px"
+                customHeight="40px"
                 onClick={() =>
                   navigate(
                     `/student/courses/attempt-quiz/${moduleId}?mode=retest`
@@ -316,6 +308,7 @@ const AttemptQuiz = () => {
               </LMSButton>
               <Button
                 variant="outlined"
+                sx={{ height: "40px" }}
                 onClick={() => navigate(`/student/course-info/${moduleId}`)}
               >
                 Back to Course Analytics
@@ -332,9 +325,10 @@ const AttemptQuiz = () => {
               <Grid item xs={12} sm={6} md={4} key={td.topic}>
                 <Box
                   sx={{
-                    border: "1px solid #D9D9D9",
+                    border: "1px solid #E2E8F0",
                     borderRadius: "12px",
                     p: 2,
+                    backgroundColor: "#F8FAFC",
                   }}
                 >
                   <Box
@@ -343,18 +337,20 @@ const AttemptQuiz = () => {
                     alignItems="center"
                     mb={0.5}
                   >
-                    <Typography variant="h5">{td.topic}</Typography>
+                    <Typography variant="h5" color="#0F172A">
+                      {td.topic}
+                    </Typography>
                     <Chip
                       label={`${td.deltaPct >= 0 ? "+" : ""}${td.deltaPct}%`}
                       size="small"
                       color={td.deltaPct >= 0 ? "success" : "error"}
                     />
                   </Box>
-                  <Typography variant="body2" mb={0.5}>
+                  <Typography variant="body2" color="#334155" mb={0.5}>
                     Mastery: <strong>{td.beforeMasteryPct}%</strong> →{" "}
                     <strong>{td.afterMasteryPct}%</strong>
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" mb={1}>
+                  <Typography variant="caption" color="#64748B" display="block" mb={1}>
                     Tier: {td.beforeTier} → <strong>{td.afterTier}</strong> •
                     Gain (g): {Math.round(td.normalizedGain * 100)}%
                   </Typography>
@@ -365,10 +361,10 @@ const AttemptQuiz = () => {
                       td.strengthStatus === "strong"
                         ? "success"
                         : td.strengthStatus === "weak"
-                          ? "error"
-                          : "warning"
+                        ? "error"
+                        : "warning"
                     }
-                    sx={{ height: 8, borderRadius: 4 }}
+                    sx={{ height: 8, borderRadius: 4, backgroundColor: "#E2E8F0" }}
                   />
                 </Box>
               </Grid>
@@ -376,42 +372,53 @@ const AttemptQuiz = () => {
           </Grid>
         </PaperBg>
 
-        <PaperBg customWidth="100%" customMinHeight={200} sx={{ p: "24px" }}>
+        <PaperBg customWidth="100%" sx={{ p: "24px" }}>
           <Typography variant="h4" mb={2}>
             Question Review & Explanations
           </Typography>
-          {questionReview.map((item, idx) => (
-            <Box
-              key={item.questionId || idx}
-              sx={{
-                borderLeft: `4px solid ${item.isCorrect ? "#2E7D32" : "#D32F2F"}`,
-                pl: 2,
-                py: 1,
-                mb: 2,
-              }}
-            >
-              <Box display="flex" gap={1} alignItems="center" mb={0.5}>
-                <Typography variant="h6">
-                  {idx + 1}. {item.question}
+          <Box display="flex" flexDirection="column" gap={2}>
+            {questionReview.map((item, idx) => (
+              <Box
+                key={item.questionId || idx}
+                sx={{
+                  borderLeft: `4px solid ${
+                    item.isCorrect ? "#10B981" : "#EF4444"
+                  }`,
+                  backgroundColor: "#F8FAFC",
+                  borderRadius: "0 10px 10px 0",
+                  p: 2,
+                }}
+              >
+                <Box
+                  display="flex"
+                  gap={1}
+                  alignItems="center"
+                  flexWrap="wrap"
+                  mb={0.5}
+                >
+                  <Typography variant="h6" color="#0F172A">
+                    {idx + 1}. {item.question}
+                  </Typography>
+                  <Chip label={item.topic} size="small" />
+                  <Chip
+                    label={item.isCorrect ? "Correct" : "Incorrect"}
+                    size="small"
+                    color={item.isCorrect ? "success" : "error"}
+                  />
+                </Box>
+                <Typography variant="body2" color="#334155">
+                  Your Answer:{" "}
+                  <strong>{item.selectedAnswer || "Unanswered"}</strong> |
+                  Correct Answer: <strong>{item.correctAnswer}</strong>
                 </Typography>
-                <Chip label={item.topic} size="small" />
-                <Chip
-                  label={item.isCorrect ? "Correct" : "Incorrect"}
-                  size="small"
-                  color={item.isCorrect ? "success" : "error"}
-                />
+                {item.explanation && (
+                  <Typography variant="body2" color="#64748B" mt={0.5}>
+                    Explanation: {item.explanation}
+                  </Typography>
+                )}
               </Box>
-              <Typography variant="body2">
-                Your Answer: <strong>{item.selectedAnswer || "Unanswered"}</strong>{" "}
-                | Correct Answer: <strong>{item.correctAnswer}</strong>
-              </Typography>
-              {item.explanation && (
-                <Typography variant="body2" color="text.secondary" mt={0.5}>
-                  Explanation: {item.explanation}
-                </Typography>
-              )}
-            </Box>
-          ))}
+            ))}
+          </Box>
         </PaperBg>
       </Box>
     );
@@ -421,24 +428,17 @@ const AttemptQuiz = () => {
   const isLastQuestion = currentQuestionIndex === questionData.length - 1;
 
   return (
-    <Box mt="20px">
-      <Box
-        display="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        flexWrap="wrap"
-      >
-        <Header
-          title={`Attempt Quiz (${mode.toUpperCase()})`}
-          subtitle={
-            targetTopics.length > 0
-              ? `Focus Topics: ${targetTopics.join(", ")}`
-              : undefined
-          }
-        />
-      </Box>
-      <Box display="flex" flexWrap="wrap" gap="24px">
-        <Box>
+    <Box pb="24px">
+      <Header
+        title={`Attempt Quiz (${mode.toUpperCase()})`}
+        subtitle={
+          targetTopics.length > 0
+            ? `Focus Topics: ${targetTopics.join(", ")}`
+            : undefined
+        }
+      />
+      <Grid container spacing={2.5}>
+        <Grid item xs={12} lg={8}>
           <QuestionCard
             key={currentQuestion._id}
             questionNumber={currentQuestionIndex + 1}
@@ -450,50 +450,30 @@ const AttemptQuiz = () => {
             selectedAnswer={selectedAnswers[currentQuestionIndex]}
             handleRadioChange={handleRadioChange}
           />
-          <Box
-            display="flex"
-            justifyContent="space-between"
-            sx={{
-              mt: "20px",
-              mb: "50px",
-              paddingRight: "80px",
-              paddingLeft: "80px",
-            }}
-          >
+          <Box display="flex" justifyContent="space-between" mt={2.5}>
             <Button
-              sx={{ fontSize: "16px", color: "#5D5D5D" }}
+              variant="outlined"
               onClick={handlePrevClick}
               disabled={currentQuestionIndex === 0}
             >
               {"<"} Previous
             </Button>
             {isLastQuestion ? (
-              <Button
-                variant="contained"
-                color="primary"
-                sx={{ fontSize: "16px" }}
-                onClick={handleSubmitClick}
-                disabled={submitting}
-              >
-                {submitting ? "Grading..." : "Submit"}
-              </Button>
+              <LMSButton onClick={handleSubmitClick} disabled={submitting}>
+                {submitting ? "Grading..." : "Submit Quiz"}
+              </LMSButton>
             ) : (
-              <Button
-                sx={{ fontSize: "16px", color: "#5D5D5D" }}
-                onClick={handleNextClick}
-              >
-                Next {">"}{" "}
-              </Button>
+              <LMSButton onClick={handleNextClick}>Next {">"}</LMSButton>
             )}
           </Box>
-        </Box>
+        </Grid>
 
-        <Box>
-          <PaperBg customWidth={420} customMinHeight={300}>
-            <Box sx={{ padding: "20px 30px" }}>
-              <Typography variant="h4">Quiz Navigation</Typography>
-            </Box>
-            <Box display="flex" flexWrap="wrap" sx={{ ml: "20px", mr: "20px" }}>
+        <Grid item xs={12} lg={4}>
+          <PaperBg customWidth="100%" sx={{ p: "24px" }}>
+            <Typography variant="h4" mb={2}>
+              Quiz Navigation
+            </Typography>
+            <Box display="flex" flexWrap="wrap" gap={1.2} mb={3}>
               {questionData.map((question, index) => (
                 <QuestionPreview
                   key={question._id || index}
@@ -504,17 +484,24 @@ const AttemptQuiz = () => {
                 />
               ))}
             </Box>
-            <Typography
-              variant="h5"
-              color="#FF0000"
-              m="20px 30px"
-              sx={{ fontSize: "20px" }}
+            <Box
+              sx={{
+                p: 2,
+                borderRadius: "12px",
+                backgroundColor: "#FFF1F2",
+                border: "1px solid #FECDD3",
+              }}
             >
-              {`Time Left: ${formatTime(timeLeft)}`}
-            </Typography>
+              <Typography variant="caption" color="#9F1239" fontWeight={600}>
+                TIME REMAINING
+              </Typography>
+              <Typography variant="h2" color="#E11D48" fontWeight={700}>
+                {formatTime(timeLeft)}
+              </Typography>
+            </Box>
           </PaperBg>
-        </Box>
-      </Box>
+        </Grid>
+      </Grid>
     </Box>
   );
 };

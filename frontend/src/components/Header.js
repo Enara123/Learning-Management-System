@@ -1,22 +1,43 @@
-import { Typography, Box, useTheme } from "@mui/material";
-import { tokens } from "../theme";
+import { Typography, Box } from "@mui/material";
 
-const Header = ({ title, subtitle }) => {
-  const theme = useTheme();
-  const colors = tokens(theme.palette);
+const Header = ({ title, subtitle, action }) => {
   return (
-    <Box mb="20px">
-      <Typography
-        variant="h2"
-        color={colors.primary[800]}
-        fontWeight="bold"
-        sx={{ mb: "2px" }}
-      >
-        {title}
-      </Typography>
-      <Typography variant="h4" color={colors.primary[700]}>
-        {subtitle}
-      </Typography>
+    <Box
+      mb="24px"
+      display="flex"
+      justifyContent="space-between"
+      alignItems="flex-end"
+      flexWrap="wrap"
+      gap={2}
+      width="100%"
+    >
+      <Box>
+        <Typography
+          variant="h2"
+          sx={{
+            color: "#0F172A",
+            fontWeight: 700,
+            fontSize: "26px",
+            letterSpacing: "-0.02em",
+            mb: subtitle ? "4px" : 0,
+          }}
+        >
+          {title}
+        </Typography>
+        {subtitle && (
+          <Typography
+            variant="body1"
+            sx={{
+              color: "#64748B",
+              fontSize: "14px",
+              fontWeight: 500,
+            }}
+          >
+            {subtitle}
+          </Typography>
+        )}
+      </Box>
+      {action && <Box>{action}</Box>}
     </Box>
   );
 };

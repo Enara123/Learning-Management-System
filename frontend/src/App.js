@@ -5,7 +5,6 @@ import { CssBaseline } from "@mui/material";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Login from "./scenes/Login";
 import { createTheme } from "@mui/material/styles";
-import { grey, cyan } from "@mui/material/colors";
 import LecDashboard from "./scenes/lecDashboard/LecDashboard";
 import CreateQuiz from "./scenes/modules/CreateQuiz";
 import ModuleInfo from "./scenes/modules/moduleInfo";
@@ -128,48 +127,108 @@ function App() {
     createTheme({
       palette: {
         primary: {
-          main: grey[500],
+          main: "#0D9488",
+          dark: "#0F766E",
+          contrastText: "#FFFFFF",
         },
         secondary: {
-          main: cyan[500],
+          main: "#4F46E5",
         },
         background: {
-          default: grey[200],
+          default: "#F8FAFC",
+          paper: "#FFFFFF",
+        },
+        text: {
+          primary: "#0F172A",
+          secondary: "#64748B",
+        },
+        success: {
+          main: "#10B981",
+        },
+        warning: {
+          main: "#F59E0B",
+        },
+        error: {
+          main: "#EF4444",
         },
       },
+      shape: {
+        borderRadius: 12,
+      },
       typography: {
-        fontFamily: ["Montserrat", "sans-serif"].join(","),
-        fontSize: 12,
+        fontFamily: ["Inter", "sans-serif"].join(","),
+        fontSize: 13,
         h1: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
-          fontSize: 40,
+          fontFamily: ["Plus Jakarta Sans", "Inter", "sans-serif"].join(","),
+          fontWeight: 700,
+          fontSize: 34,
+          letterSpacing: "-0.02em",
         },
         h2: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
-          fontSize: 32,
+          fontFamily: ["Plus Jakarta Sans", "Inter", "sans-serif"].join(","),
+          fontWeight: 700,
+          fontSize: 26,
+          letterSpacing: "-0.02em",
         },
         h3: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
-          fontSize: 24,
+          fontFamily: ["Plus Jakarta Sans", "Inter", "sans-serif"].join(","),
+          fontWeight: 700,
+          fontSize: 20,
+          letterSpacing: "-0.01em",
         },
         h4: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
-          fontWeight: "bold",
-          fontSize: 20,
+          fontFamily: ["Plus Jakarta Sans", "Inter", "sans-serif"].join(","),
+          fontWeight: 600,
+          fontSize: 17,
         },
         h5: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
-          fontWeight: "bold",
-          fontSize: 16,
+          fontFamily: ["Plus Jakarta Sans", "Inter", "sans-serif"].join(","),
+          fontWeight: 600,
+          fontSize: 15,
         },
         h6: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
-          fontWeight: "bold",
-          fontSize: 14,
+          fontFamily: ["Inter", "sans-serif"].join(","),
+          fontWeight: 600,
+          fontSize: 13.5,
         },
         body1: {
-          fontFamily: ["Montserrat", "sans-serif"].join(","),
+          fontFamily: ["Inter", "sans-serif"].join(","),
           fontSize: 14,
+        },
+        body2: {
+          fontFamily: ["Inter", "sans-serif"].join(","),
+          fontSize: 13,
+        },
+      },
+      components: {
+        MuiButton: {
+          styleOverrides: {
+            root: {
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: 10,
+            },
+          },
+        },
+        MuiChip: {
+          styleOverrides: {
+            root: {
+              fontWeight: 600,
+              borderRadius: 8,
+            },
+          },
+        },
+        MuiTableCell: {
+          styleOverrides: {
+            head: {
+              backgroundColor: "#F8FAFC",
+              color: "#475569",
+              fontWeight: 600,
+              fontSize: "12.5px",
+              textTransform: "uppercase",
+              letterSpacing: "0.04em",
+            },
+          },
         },
       },
     });
