@@ -3,7 +3,13 @@ import Paper from "@mui/material/Paper";
 import Box from "@mui/material/Box";
 import PropTypes from "prop-types";
 
-const PaperBg = ({ customWidth, customHeight, children }) => {
+const PaperBg = ({
+  customWidth,
+  customHeight,
+  customMinHeight,
+  sx = {},
+  children,
+}) => {
   return (
     <Box
       sx={{
@@ -12,9 +18,11 @@ const PaperBg = ({ customWidth, customHeight, children }) => {
         "& > :not(style)": {
           marginRight: "20px",
           width: customWidth || 500,
-          height: customHeight || 400,
+          height: customHeight || "auto",
+          minHeight: customMinHeight || undefined,
           borderRadius: "20px",
           boxShadow: "3px 8px 10px 2px rgba(0, 0, 0, 0.15)",
+          ...sx,
         },
       }}
     >
@@ -24,8 +32,10 @@ const PaperBg = ({ customWidth, customHeight, children }) => {
 };
 
 PaperBg.propTypes = {
-  customWidth: PropTypes.number,
-  customHeight: PropTypes.number,
+  customWidth: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  customHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  customMinHeight: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
+  sx: PropTypes.object,
   children: PropTypes.node,
 };
 

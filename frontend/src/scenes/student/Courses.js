@@ -1,8 +1,8 @@
 import { Box } from "@mui/material";
 import Header from "../../components/Header";
 import CourseCard from "../../components/CourseCard";
-import { Link as RouterLink } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { baseURL } from "../../utils/constant";
 
 const Courses = () => {
   const [modules, setModules] = useState([]);
@@ -10,7 +10,7 @@ const Courses = () => {
   useEffect(() => {
     const fetchModules = async () => {
       try {
-        const response = await fetch("http://localhost:5000/api/getmodules");
+        const response = await fetch(`${baseURL}/getmodules`);
 
         if (response.ok) {
           const responseData = await response.json();
