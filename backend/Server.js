@@ -8,6 +8,7 @@ const moduleRoutes = require("./routes/ModuleRoute");
 const lecturerRoutes = require("./routes/LecturerRoute");
 const studentRoutes = require("./routes/StudentRoute");
 const quizRoutes = require("./routes/QuizRoute");
+const analyticsRoutes = require("./routes/AnalyticsRoute");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -28,7 +29,8 @@ app.use(
   moduleRoutes,
   lecturerRoutes,
   studentRoutes,
-  quizRoutes
+  quizRoutes,
+  analyticsRoutes
 );
 
 if (!process.env.MONGO_URI) {

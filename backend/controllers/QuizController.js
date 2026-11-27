@@ -1,6 +1,8 @@
 const QuizModel = require("../models/QuizModel");
 const StudentModel = require("../models/StudentModel");
-const ModuleModel = require("../models/ModuleModel"); // Add missing import statement
+const ModuleModel = require("../models/ModuleModel");
+const StudentSkillStateModel = require("../models/StudentSkillStateModel");
+const { predictStudentOutcome } = require("../services/adaptiveEngine");
 
 module.exports.getQuiz = async (req, res) => {
   try {
@@ -56,63 +58,81 @@ const calculateGrade = (percentage) => {
 module.exports.getMarksByModuleId = async (req, res) => {
   const { moduleId } = req.params;
 
-  const extractAttributes = (obj) => {
-    if (!obj || !Array.isArray(obj.quizQuestions) || obj.quizQuestions.length === 0) {
-      return null;
-    }
-    const {
-      quizQuestions: [{ questionNumber, complexity }],
-    } = obj;
-    return { questionId: obj._id, complexity, questionNumber };
-  };
-
   try {
-    const quizData = await QuizModel.find({ moduleId });
-    const marksObject = {};
+    const [moduleDoc, quizData, skillStates] = await Promise.all([
+      ModuleModel.findById(moduleId).select("quizQuestions").lean().exec(),
+      QuizModel.find({ moduleId }).sort({ quizDate: 1 }).lean().exec(),
+      StudentSkillStateModel.find({ moduleId }).lean().exec(),
+    ]);
 
-    // Fetch complexity information for all questions
-    const complexityInfo = await Promise.all(
-      quizData.flatMap((quiz) =>
-        quiz.asnweredQuestions.map(async (answer) => ({
-          questionId: answer.questionId,
-          complexity: extractAttributes(
-            await ModuleModel.findOne(
-              { _id: moduleId, "quizQuestions._id": answer.questionId },
-              { "quizQuestions.$": 1 }
-            ).exec()
-          ),
-        }))
-      )
+    const questionMap = new Map(
+      (moduleDoc?.quizQuestions || []).map((q) => [String(q._id), q])
     );
 
-    for (const quiz of quizData) {
-      const { studentId, marks, quizDate, questionIds, asnweredQuestions } =
-        quiz;
+    const studentIds = [...new Set(quizData.map((q) => String(q.studentId)))];
+    const students =
+      studentIds.length > 0
+        ? await StudentModel.find({ _id: { $in: studentIds } })
+            .lean()
+            .exec()
+        : [];
+    const studentMap = new Map(students.map((s) => [String(s._id), s]));
 
-      if (!marksObject[studentId]) {
-        marksObject[studentId] = {
-          studentId,
+    const statesByStudent = new Map();
+    for (const s of skillStates) {
+      const key = String(s.studentId);
+      if (!statesByStudent.has(key)) statesByStudent.set(key, []);
+      statesByStudent.get(key).push(s);
+    }
+
+    const marksObject = {};
+
+    for (const quiz of quizData) {
+      const sid = String(quiz.studentId);
+      if (!marksObject[sid]) {
+        marksObject[sid] = {
+          studentId: quiz.studentId,
           attempts: [],
-          studentObject: await StudentModel.findOne({ _id: studentId }),
+          studentObject: studentMap.get(sid) || null,
         };
       }
 
-      const attemptInfo = asnweredQuestions.map((answer) => {
-        const foundComplexity = complexityInfo.find((info) => info.questionId === answer.questionId);
+      const rawItems =
+        Array.isArray(quiz.responses) && quiz.responses.length > 0
+          ? quiz.responses
+          : quiz.asnweredQuestions || [];
+
+      const totalQuestions = quiz.totalQuestions || rawItems.length || 10;
+
+      const attemptInfo = rawItems.map((item) => {
+        const qId = String(item.questionId);
+        const qDoc = questionMap.get(qId);
+        const complexityValue = qDoc?.complexity ?? item.complexity ?? 1;
+        const questionNumber = qDoc?.questionNumber ?? null;
+        const topic =
+          (qDoc?.topic && String(qDoc.topic).trim()) ||
+          item.topic ||
+          "General";
         return {
-          questionId: answer.questionId,
-          complexity: foundComplexity?.complexity,
-          questionNumber: foundComplexity?.questionNumber,
+          questionId: item.questionId,
+          questionNumber,
+          topic,
+          complexity: {
+            questionId: item.questionId,
+            complexity: complexityValue,
+            questionNumber,
+            topic,
+          },
         };
       });
-      
-      marksObject[studentId].attempts.push({
-        questionIds,
-        marks,
-        quizDate,
+
+      marksObject[sid].attempts.push({
+        attemptMode: quiz.attemptMode || "standard",
+        marks: quiz.marks,
+        totalQuestions,
+        quizDate: quiz.quizDate,
         questions: attemptInfo,
       });
-      
     }
 
     let id = 0;
@@ -121,31 +141,56 @@ module.exports.getMarksByModuleId = async (req, res) => {
       ({ studentId, attempts, studentObject }) => {
         id++;
         const noOfAttempts = attempts.length;
-        const totalMarks = attempts.reduce(
-          (acc, attempt) => acc + attempt.marks,
+        const marksPercentage = attempts.map((attempt) =>
+          attempt.totalQuestions > 0
+            ? (attempt.marks / attempt.totalQuestions) * 100
+            : 0
+        );
+        const totalMarks = attempts.reduce((acc, a) => acc + a.marks, 0);
+        const totalPossible = attempts.reduce(
+          (acc, a) => acc + (a.totalQuestions || 10),
           0
         );
-        const accuracy = (totalMarks / (noOfAttempts * 10)) * 100;
+        const accuracy =
+          totalPossible > 0 ? (totalMarks / totalPossible) * 100 : 0;
         const highestMark =
-          (Math.max(...attempts.map((attempt) => attempt.marks)) / 10) * 100;
+          marksPercentage.length > 0 ? Math.max(...marksPercentage) : 0;
         const lowestMark =
-          (Math.min(...attempts.map((attempt) => attempt.marks)) / 10) * 100;
-        const marksPercentage = attempts.map(
-          (attempt) => (attempt.marks / 10) * 100
-        );
+          marksPercentage.length > 0 ? Math.min(...marksPercentage) : 0;
         const grade = calculateGrade(accuracy);
+
+        const stuStates = statesByStudent.get(String(studentId)) || [];
+        const prediction = predictStudentOutcome(stuStates, marksPercentage);
+        const activeStates = stuStates.filter((s) => (s.attempts || 0) > 0);
+        const avgNormalizedGain =
+          activeStates.length > 0
+            ? Number(
+                (
+                  activeStates.reduce(
+                    (acc, s) => acc + (s.normalizedGain || 0),
+                    0
+                  ) / activeStates.length
+                ).toFixed(3)
+              )
+            : 0;
 
         return {
           id,
           indexNumber: studentObject?.studentId || "Unknown",
-          highestMark,
-          lowestMark,
+          highestMark: Number(highestMark.toFixed(2)),
+          lowestMark: Number(lowestMark.toFixed(2)),
           noOfAttempts,
-          accuracy,
+          accuracy: Number(accuracy.toFixed(2)),
           marksPercentage,
           studentId,
           attempts,
           grade,
+          riskLevel: prediction.riskLevel,
+          riskScore: prediction.riskScore,
+          predictedScorePct: prediction.predictedScorePct,
+          strongTopics: prediction.strongTopics,
+          weakTopics: prediction.weakTopics,
+          avgNormalizedGain,
         };
       }
     );

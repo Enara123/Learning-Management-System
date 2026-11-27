@@ -1,6 +1,10 @@
 const ModuleModel = require("../models/ModuleModel");
 const QuizModel = require("../models/QuizModel");
-//const { v4: uuidv4 } = require("uuid");
+const StudentSkillStateModel = require("../models/StudentSkillStateModel");
+const {
+  fisherYatesShuffle,
+  selectAdaptiveQuestions,
+} = require("../services/adaptiveEngine");
 
 module.exports.getModules = async (req, res) => {
   try {
@@ -91,19 +95,28 @@ module.exports.deleteModule = (req, res) => {
 module.exports.addNewQuestion = (req, res) => {
   const { id } = req.params;
   const question = req.body;
+  const topic =
+    question.topic && String(question.topic).trim()
+      ? String(question.topic).trim()
+      : "General";
 
   const newQuestion = {
     questionNumber: question.questionNumber,
+    topic,
     complexity: question.complexity,
     question: question.question,
     answer: question.answer,
     status: question.status,
     correctAnswer: question.correctAnswer,
+    explanation: question.explanation || "",
   };
 
   ModuleModel.findOneAndUpdate(
     { _id: id },
-    { $push: { quizQuestions: newQuestion } },
+    {
+      $push: { quizQuestions: newQuestion },
+      $addToSet: { topics: topic },
+    },
     { new: true }
   )
     .then((updatedModule) => {
@@ -121,19 +134,28 @@ module.exports.addNewQuestion = (req, res) => {
 module.exports.updateQuestion = (req, res) => {
   const { id } = req.params;
   const question = req.body;
+  const topic =
+    question.topic && String(question.topic).trim()
+      ? String(question.topic).trim()
+      : "General";
 
   const updatedQuestion = {
     questionNumber: question.questionNumber,
+    topic,
     complexity: question.complexity,
     question: question.question,
     answer: question.answer,
     status: question.status,
     correctAnswer: question.correctAnswer,
+    explanation: question.explanation || "",
   };
 
   ModuleModel.findOneAndUpdate(
     { _id: id, "quizQuestions._id": question._id },
-    { $set: { "quizQuestions.$": updatedQuestion } },
+    {
+      $set: { "quizQuestions.$": updatedQuestion },
+      $addToSet: { topics: topic },
+    },
     { new: true }
   )
     .then((updatedModule) => {
@@ -232,14 +254,16 @@ module.exports.getQuestions = async (req, res) => {
     }
 
     const availableQuestions = module.quizQuestions.filter(
-      (question) => !answeredSet.has(String(question._id))
+      (question) =>
+        !answeredSet.has(String(question._id)) &&
+        String(question.status || "Active").toLowerCase() !== "hidden"
     );
 
     if (availableQuestions.length === 0) {
       return res.status(404).send("Questions are finished");
     }
 
-    const shuffledQuestions = availableQuestions.sort(() => 0.5 - Math.random());
+    const shuffledQuestions = fisherYatesShuffle(availableQuestions);
 
     const randomQuestions = shuffledQuestions.slice(0, 10);
 
@@ -247,6 +271,77 @@ module.exports.getQuestions = async (req, res) => {
   } catch (err) {
     console.error("Error fetching questions:", err);
     res.status(500).send({ error: err, msg: "Something went wrong!" });
+  }
+};
+
+module.exports.getAdaptiveQuestions = async (req, res) => {
+  try {
+    const { studentId, moduleId } = req.params;
+    const rawMode = String(req.query.mode || "standard").toLowerCase();
+    const allowedModes = ["diagnostic", "standard", "remediate", "retest"];
+    const mode = allowedModes.includes(rawMode) ? rawMode : "standard";
+    const focusTopics = req.query.topics
+      ? String(req.query.topics)
+          .split(",")
+          .map((t) => t.trim())
+          .filter(Boolean)
+      : [];
+    const count = Math.min(Math.max(Number(req.query.count) || 10, 1), 30);
+
+    const [module, skillStates, quizzes] = await Promise.all([
+      ModuleModel.findById(moduleId)
+        .select("moduleName quizQuestions")
+        .lean()
+        .exec(),
+      StudentSkillStateModel.find({ studentId, moduleId }).lean().exec(),
+      QuizModel.find({ studentId, moduleId })
+        .select("asnweredQuestions responses")
+        .lean()
+        .exec(),
+    ]);
+
+    if (!module) {
+      return res.status(404).json({ message: "Module not found" });
+    }
+
+    const answeredQuestionIds = quizzes.flatMap((q) => {
+      const legacy = (q.asnweredQuestions || []).map((a) => String(a.questionId));
+      const rich = (q.responses || []).map((r) => String(r.questionId));
+      return [...legacy, ...rich];
+    });
+
+    const { selectedQuestions, targetTopics } = selectAdaptiveQuestions({
+      allQuestions: module.quizQuestions || [],
+      skillStates,
+      answeredQuestionIds,
+      mode,
+      focusTopics,
+      count,
+    });
+
+    // Never leak correctAnswer or explanation to client before submission
+    const sanitizedQuestions = selectedQuestions.map((q) => ({
+      _id: q._id,
+      questionNumber: q.questionNumber,
+      topic: (q.topic && String(q.topic).trim()) || "General",
+      complexity: q.complexity || 1,
+      question: q.question,
+      answer: q.answer || [],
+    }));
+
+    return res.status(200).json({
+      moduleId,
+      moduleName: module.moduleName,
+      mode,
+      targetTopics,
+      totalAvailable: (module.quizQuestions || []).filter(
+        (q) => String(q.status || "Active").toLowerCase() !== "hidden"
+      ).length,
+      questions: sanitizedQuestions,
+    });
+  } catch (err) {
+    console.error("Error fetching adaptive questions:", err);
+    return res.status(500).json({ message: err.message || "Something went wrong!" });
   }
 };
 
@@ -440,7 +535,7 @@ module.exports.addAssessmentQuestion = (req, res) => {
 
   ModuleModel.findOneAndUpdate(
     { _id: id, "assessment._id": assessmentId },
-    { $push: { "assessment.0.assessmentQuestions": newQuestion } },
+    { $push: { "assessment.$.assessmentQuestions": newQuestion } },
     { new: true }
   )
     .then((updatedModule) => {
@@ -588,13 +683,13 @@ module.exports.getAllowedBatches = (req, res) => {
   const { id } = req.params;
 
   ModuleModel.findById(id)
-    .select("assessment.allowedBatches")
+    .select("allowedBatches")
     .exec()
     .then((module) => {
       if (!module) {
         return res.status(404).send("Module not found");
       }
-      res.json(module.assessment.allowedBatches);
+      res.json(module.allowedBatches);
     })
     .catch((err) => {
       console.log(err);

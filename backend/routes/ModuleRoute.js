@@ -26,7 +26,8 @@ const {
   getAssessmentQuestions,
   setAllowedBatch,
   getQuizQuestions,
-  getQuestion
+  getQuestion,
+  getAdaptiveQuestions
 } = require("../controllers/ModuleController");
 
 const router = Router();
@@ -42,6 +43,7 @@ router.put("/module/:id/deletequestion", deleteQuestion);
 router.put("/module/:id/hidequestion", hideQuestion);
 router.put("/module/:id/unhidequestion", unHideQuestion);
 router.get("/module/:moduleId/getquestions/:studentId", getQuestions);
+router.get("/module/:moduleId/adaptive-quiz/:studentId", getAdaptiveQuestions);
 router.get("/module/:moduleId/quizQuestion", getQuizQuestions)
 router.get("/module/:moduleId/getquestion/:questionId",getQuestion)
 router.put("/module/:id/addassessment", addAssessment);
